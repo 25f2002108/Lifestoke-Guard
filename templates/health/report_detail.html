@@ -1,0 +1,1146 @@
+
+{% extends "base.html" %}
+
+{% block title %}Health Report #{{ report.id }} | LivestockGuard AI{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-page {
+    max-width: 1120px;
+    margin: 15px auto 55px;
+    color: #24392d;
+}
+
+.report-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: #28734b;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.report-back:hover { color: #174b30; }
+
+.report-hero {
+    background: linear-gradient(120deg, #174c37, #287451);
+    color: white;
+    border-radius: 19px;
+    padding: 30px;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+}
+
+.report-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.06);
+    border-radius: 50%;
+    right: -55px;
+    top: -100px;
+}
+
+.report-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.7);
+}
+
+.report-hero h2 {
+    font-size: 29px;
+    font-weight: 850;
+    margin: 8px 0;
+}
+
+.report-hero p {
+    color: rgba(255,255,255,.8);
+    margin: 0;
+}
+
+.report-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.2);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin: 5px 5px 0 0;
+}
+
+.report-section {
+    background: white;
+    border: 1px solid #e6ede8;
+    border-radius: 17px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 18px rgba(30,65,42,.035);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.section-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #eaf5ed;
+    color: #267449;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.section-heading h4 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #234a34;
+    margin: 0;
+}
+
+.section-heading p {
+    color: #849087;
+    font-size: 12px;
+    margin: 4px 0 0;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+}
+
+.info-item {
+    background: #f8fbf8;
+    border: 1px solid #edf1ed;
+    border-radius: 12px;
+    padding: 15px;
+    min-width: 0;
+}
+
+.info-label {
+    color: #7b897f;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 8px;
+}
+
+.info-value {
+    color: #294735;
+    font-size: 15px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.info-value i {
+    color: #39805a;
+    margin-right: 5px;
+}
+
+.symptom-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 11px;
+}
+
+.symptom-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 13px;
+    border-radius: 11px;
+    border: 1px solid #e9eeea;
+    background: #fbfcfb;
+}
+
+.symptom-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #405447;
+}
+
+.symptom-status {
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.symptom-yes {
+    color: #b53d2b;
+    background: #fff0eb;
+    border: 1px solid #f4d5cb;
+}
+
+.symptom-no {
+    color: #267447;
+    background: #eaf6ed;
+    border: 1px solid #d5eadb;
+}
+
+.symptom-unknown {
+    color: #69776e;
+    background: #eff2f0;
+    border: 1px solid #e1e7e2;
+}
+
+/* AI ASSESSMENT */
+
+.ai-card {
+    border-radius: 17px;
+    overflow: hidden;
+    border: 1px solid #e5ece7;
+    margin-bottom: 20px;
+    background: white;
+    box-shadow: 0 5px 22px rgba(30,65,42,.045);
+}
+
+.ai-header {
+    padding: 22px 25px;
+    background: linear-gradient(120deg, #edf7ef, #f9fcf9);
+    border-bottom: 1px solid #e6eee7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ai-header h4 {
+    color: #204b33;
+    font-size: 19px;
+    font-weight: 850;
+    margin: 0;
+}
+
+.ai-header p {
+    color: #7b8a80;
+    font-size: 12px;
+    margin: 4px 0 0;
+}
+
+.ai-body { padding: 25px; }
+
+.risk-banner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 23px;
+    border-radius: 15px;
+    border: 1px solid transparent;
+    margin-bottom: 20px;
+}
+
+.risk-banner.low {
+    background: #edf8f0;
+    color: #216d41;
+    border-color: #d2ead9;
+}
+
+.risk-banner.medium {
+    background: #fff8e8;
+    color: #946400;
+    border-color: #f1e2b7;
+}
+
+.risk-banner.high {
+    background: #fff0ec;
+    color: #b33e2c;
+    border-color: #f2d3ca;
+}
+
+.risk-banner.unknown {
+    background: #f1f4f2;
+    color: #64736a;
+    border-color: #e1e7e3;
+}
+
+.risk-icon {
+    width: 62px;
+    height: 62px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255,255,255,.8);
+    font-size: 28px;
+}
+
+.risk-label {
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    opacity: .75;
+}
+
+.risk-title {
+    font-size: 25px;
+    font-weight: 900;
+    margin: 3px 0;
+}
+
+.risk-description {
+    font-size: 13px;
+    margin: 0;
+    opacity: .85;
+}
+
+.ai-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+    margin-bottom: 25px;
+}
+
+.ai-metric {
+    padding: 16px;
+    border: 1px solid #e9eeea;
+    background: #fafcfa;
+    border-radius: 12px;
+}
+
+.ai-metric-label {
+    color: #829087;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+
+.ai-metric-value {
+    font-size: 17px;
+    color: #294735;
+    font-weight: 800;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.subheading {
+    font-size: 16px;
+    font-weight: 850;
+    color: #294735;
+    margin: 25px 0 13px;
+}
+
+.condition-card {
+    padding: 18px;
+    border: 1px solid #e7ede8;
+    border-radius: 13px;
+    margin-bottom: 12px;
+    background: #fcfdfc;
+    transition: .2s;
+}
+
+.condition-card:hover {
+    border-color: #b4d3bc;
+    transform: translateY(-2px);
+}
+
+.condition-title {
+    font-size: 15px;
+    font-weight: 850;
+    color: #294735;
+}
+
+.condition-reason {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #68776d;
+    margin: 10px 0 0;
+}
+
+.urgency {
+    font-size: 10px;
+    font-weight: 850;
+    padding: 6px 10px;
+    border-radius: 7px;
+    text-transform: uppercase;
+}
+
+.urgency-urgent, .urgency-high {
+    color: #b33c2c;
+    background: #ffebe6;
+}
+
+.urgency-moderate {
+    color: #916100;
+    background: #fff3d6;
+}
+
+.urgency-low {
+    color: #267447;
+    background: #eaf6ed;
+}
+
+.guidance-box {
+    border: 1px solid #dcebe0;
+    background: #f4faf5;
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 22px;
+}
+
+.guidance-box h5 {
+    color: #245a38;
+    font-weight: 850;
+    font-size: 15px;
+    margin-bottom: 13px;
+}
+
+.guidance-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.guidance-list li {
+    display: flex;
+    gap: 10px;
+    color: #506357;
+    font-size: 13px;
+    line-height: 1.65;
+    margin-bottom: 10px;
+}
+
+.guidance-list li:last-child { margin-bottom: 0; }
+
+.guidance-list i {
+    color: #398052;
+    margin-top: 3px;
+}
+
+.disclaimer {
+    padding: 16px 18px;
+    border: 1px solid #f0dfb6;
+    background: #fff9eb;
+    border-radius: 12px;
+    margin-top: 22px;
+    color: #77602d;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.disclaimer strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #795716;
+}
+
+.empty-ai {
+    text-align: center;
+    padding: 35px 15px;
+    background: #f8faf8;
+    border-radius: 13px;
+    color: #77847b;
+}
+
+.empty-ai i {
+    font-size: 36px;
+    color: #9aada0;
+    display: block;
+    margin-bottom: 12px;
+}
+
+/* VERIFICATION */
+
+.verification-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    border: 1px solid #e8eeea;
+    border-radius: 13px;
+    background: #fafcfa;
+}
+
+.verification-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    background: #eaf5ed;
+    color: #287448;
+    flex-shrink: 0;
+}
+
+.verification-card h6 {
+    font-size: 14px;
+    font-weight: 850;
+    color: #294735;
+    margin: 0 0 4px;
+}
+
+.verification-card p {
+    color: #7b897f;
+    font-size: 12px;
+    margin: 0;
+}
+
+.notes-content {
+    color: #586a5e;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.report-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.report-actions .btn {
+    border-radius: 9px;
+    font-weight: 750;
+    padding: 10px 17px;
+}
+
+@media(max-width: 850px) {
+    .info-grid { grid-template-columns: repeat(2, 1fr); }
+    .symptom-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 550px) {
+    .report-hero { padding: 22px; }
+    .report-hero h2 { font-size: 23px; }
+    .report-section, .ai-body { padding: 17px; }
+    .info-grid, .symptom-grid, .ai-metrics { grid-template-columns: 1fr; }
+    .risk-banner { padding: 16px; gap: 12px; }
+    .risk-icon { width: 49px; height: 49px; font-size: 22px; }
+    .risk-title { font-size: 20px; }
+}
+
+@media print {
+    .main-navbar, .main-footer, .report-back,
+    .report-actions, .flash-container, .no-print {
+        display: none !important;
+    }
+
+    body { background: white !important; }
+    .report-page { max-width: 100%; margin: 0; }
+    .report-section, .ai-card, .report-hero {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="report-page">
+
+    <a href="{{ url_for('health.animal_reports', animal_id=report.animal_id) }}"
+       class="report-back">
+        <i class="bi bi-arrow-left"></i>
+        Back to Health History
+    </a>
+
+    {% set risk = (report.ai_risk_level or '')|lower %}
+    {% set verification = report.verification_status or 'pending' %}
+
+    <!-- REPORT HEADER -->
+
+    <section class="report-hero">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <div class="report-eyebrow">
+                    <i class="bi bi-heart-pulse me-1"></i>
+                    LivestockGuard AI · Health Record
+                </div>
+
+                <h2>Health Report #{{ report.id }}</h2>
+
+                <p>
+                    {{ report.animal.name or "Unnamed Animal" }}
+                    · {{ report.animal.species|title }}
+                </p>
+
+                <div class="mt-3">
+                    <span class="report-tag">
+                        <i class="bi bi-upc-scan"></i>
+                        {{ report.animal.tag_code }}
+                    </span>
+
+                    <span class="report-tag">
+                        <i class="bi bi-calendar3"></i>
+                        {{ report.created_at.strftime("%d %b %Y") if report.created_at else "Date unavailable" }}
+                    </span>
+
+                    <span class="report-tag">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                        {{ report.report_type|title }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-md-4 text-md-end no-print">
+                <button class="btn btn-light fw-bold px-4"
+                        onclick="window.print()">
+                    <i class="bi bi-printer me-2"></i>
+                    Print Report
+                </button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ASSESSMENT INFORMATION -->
+
+    <section class="report-section">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="bi bi-clipboard2-pulse"></i>
+            </div>
+            <div>
+                <h4>Assessment Information</h4>
+                <p>Health observations recorded for this animal</p>
+            </div>
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <div class="info-label">Temperature</div>
+                <div class="info-value">
+                    <i class="bi bi-thermometer-half"></i>
+                    {% if report.temperature_c is not none %}
+                        {{ report.temperature_c }} °C
+                    {% else %}
+                        Not recorded
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Appetite</div>
+                <div class="info-value">
+                    <i class="bi bi-egg-fried"></i>
+                    {{ report.appetite|title if report.appetite else "Unknown" }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Activity Level</div>
+                <div class="info-value">
+                    <i class="bi bi-activity"></i>
+                    {{ report.activity_level|replace("_", " ")|title if report.activity_level else "Unknown" }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Water Intake</div>
+                <div class="info-value">
+                    <i class="bi bi-droplet"></i>
+                    {{ report.water_intake|title if report.water_intake else "Unknown" }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Rumination</div>
+                <div class="info-value">
+                    <i class="bi bi-arrow-repeat"></i>
+                    {{ report.rumination_status|title if report.rumination_status else "Unknown" }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Symptom Duration</div>
+                <div class="info-value">
+                    <i class="bi bi-clock"></i>
+                    {% if report.days_since_symptom_onset is not none %}
+                        {{ report.days_since_symptom_onset }} day(s)
+                    {% else %}
+                        Not recorded
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Report Type</div>
+                <div class="info-value">
+                    <i class="bi bi-file-medical"></i>
+                    {{ report.report_type|title }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Report Date</div>
+                <div class="info-value">
+                    <i class="bi bi-calendar-check"></i>
+                    {{ report.created_at.strftime("%d %b %Y") if report.created_at else "Unknown" }}
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- REPORTED SYMPTOMS -->
+
+    <section class="report-section">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="bi bi-clipboard2-check"></i>
+            </div>
+            <div>
+                <h4>Reported Symptoms</h4>
+                <p>Symptoms selected during health reporting</p>
+            </div>
+        </div>
+
+        <div class="symptom-grid">
+
+            {% for field, label in [
+                ("coughing", "Coughing"),
+                ("nasal_discharge", "Nasal Discharge"),
+                ("diarrhea", "Diarrhea"),
+                ("breathing_difficulty", "Breathing Difficulty"),
+                ("skin_lesions", "Skin Lesions"),
+                ("swelling", "Swelling"),
+                ("udder_abnormality", "Udder Abnormality"),
+                ("oral_foot_lesions", "Oral or Foot Lesions"),
+                ("lameness", "Lameness")
+            ] %}
+
+                {% set symptom_value = report|attr(field) %}
+
+                <div class="symptom-item">
+                    <span class="symptom-name">{{ label }}</span>
+
+                    {% if symptom_value == "yes" %}
+                        <span class="symptom-status symptom-yes">
+                            <i class="bi bi-exclamation-circle me-1"></i> Yes
+                        </span>
+                    {% elif symptom_value == "no" %}
+                        <span class="symptom-status symptom-no">
+                            <i class="bi bi-check-circle me-1"></i> No
+                        </span>
+                    {% else %}
+                        <span class="symptom-status symptom-unknown">
+                            Not recorded
+                        </span>
+                    {% endif %}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if report.symptoms %}
+            <div class="mt-4">
+                <div class="info-label mb-2">Additional Symptom Details</div>
+                <div class="notes-content">{{ report.symptoms }}</div>
+            </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- AI HEALTH ASSESSMENT -->
+
+    <section class="ai-card">
+
+        <div class="ai-header">
+            <div>
+                <h4>
+                    <i class="bi bi-stars me-2"></i>
+                    AI Health Assessment
+                </h4>
+                <p>Risk prediction and possible symptom-pattern analysis</p>
+            </div>
+
+            <span class="badge rounded-pill text-bg-light px-3 py-2">
+                <i class="bi bi-cpu me-1"></i>
+                AI Analysis
+            </span>
+        </div>
+
+        <div class="ai-body">
+
+            {% if report.ai_risk_level %}
+
+                <!-- RISK BANNER -->
+
+                {% if risk == "high" %}
+                    <div class="risk-banner high">
+                        <div class="risk-icon">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        </div>
+                        <div>
+                            <div class="risk-label">Predicted Health Risk</div>
+                            <div class="risk-title">High Risk</div>
+                            <p class="risk-description">
+                                The reported indicators suggest elevated health
+                                concern. Arrange prompt veterinary assessment.
+                            </p>
+                        </div>
+                    </div>
+
+                {% elif risk == "medium" %}
+                    <div class="risk-banner medium">
+                        <div class="risk-icon">
+                            <i class="bi bi-eye-fill"></i>
+                        </div>
+                        <div>
+                            <div class="risk-label">Predicted Health Risk</div>
+                            <div class="risk-title">Moderate Risk</div>
+                            <p class="risk-description">
+                                Some reported indicators need closer monitoring
+                                and appropriate follow-up.
+                            </p>
+                        </div>
+                    </div>
+
+                {% elif risk == "low" %}
+                    <div class="risk-banner low">
+                        <div class="risk-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <div class="risk-label">Predicted Health Risk</div>
+                            <div class="risk-title">Low Risk</div>
+                            <p class="risk-description">
+                                The model did not identify an elevated risk
+                                in this assessment. Continue routine monitoring.
+                            </p>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <div class="risk-banner unknown">
+                        <div class="risk-icon">
+                            <i class="bi bi-question-circle"></i>
+                        </div>
+                        <div>
+                            <div class="risk-label">Predicted Health Risk</div>
+                            <div class="risk-title">{{ report.ai_risk_level|title }}</div>
+                            <p class="risk-description">
+                                Risk classification recorded for this report.
+                            </p>
+                        </div>
+                    </div>
+                {% endif %}
+
+
+                <!-- AI METRICS -->
+
+                <div class="ai-metrics">
+
+                    <div class="ai-metric">
+                        <div class="ai-metric-label">
+                            <i class="bi bi-graph-up me-1"></i>
+                            Model Confidence
+                        </div>
+                        <div class="ai-metric-value">
+                            {% if report.ai_risk_confidence is not none %}
+                                {{ "%.2f"|format(report.ai_risk_confidence * 100) }}%
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="ai-metric">
+                        <div class="ai-metric-label">
+                            <i class="bi bi-clock-history me-1"></i>
+                            Analysis Generated
+                        </div>
+                        <div class="ai-metric-value">
+                            {{ report.ai_generated_at.strftime("%d %b %Y, %I:%M %p") if report.ai_generated_at else "Not available" }}
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- POSSIBLE CONDITIONS -->
+
+                <h5 class="subheading">
+                    <i class="bi bi-search me-2"></i>
+                    Possible Condition Patterns
+                </h5>
+
+                {% if ai_suggestions %}
+
+                    <p class="text-muted small mb-3">
+                        These patterns are based on the symptoms reported.
+                        They are suggestions for further assessment, not diagnoses.
+                    </p>
+
+                    {% for suggestion in ai_suggestions %}
+
+                        <div class="condition-card">
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                                <div class="condition-title">
+                                    <i class="bi bi-activity me-2 text-success"></i>
+                                    {{ suggestion.condition }}
+                                </div>
+
+                                {% set urgency = (suggestion.urgency or 'low')|lower %}
+
+                                {% if urgency == "urgent" %}
+                                    <span class="urgency urgency-urgent">Urgent attention</span>
+                                {% elif urgency == "high" %}
+                                    <span class="urgency urgency-high">High urgency</span>
+                                {% elif urgency == "moderate" %}
+                                    <span class="urgency urgency-moderate">Moderate urgency</span>
+                                {% else %}
+                                    <span class="urgency urgency-low">Low urgency</span>
+                                {% endif %}
+
+                            </div>
+
+                            {% if suggestion.reason %}
+                                <p class="condition-reason">
+                                    {{ suggestion.reason }}
+                                </p>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-ai">
+                        <i class="bi bi-search"></i>
+                        <strong>No specific condition patterns detected</strong>
+                        <p class="small mb-0 mt-2">
+                            No matching symptom pattern was returned for this report.
+                            Continue observing the animal.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+
+                <!-- CARE AND NEXT STEPS -->
+
+                <div class="guidance-box">
+
+                    <h5>
+                        <i class="bi bi-clipboard2-heart me-2"></i>
+                        Recommended Next Steps
+                    </h5>
+
+                    <ul class="guidance-list">
+
+                        {% if risk == "high" %}
+
+                            <li>
+                                <i class="bi bi-check-circle-fill"></i>
+                                Contact a qualified veterinarian promptly and
+                                share this health report.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle-fill"></i>
+                                Keep the animal under close observation and
+                                record any changes in its condition.
+                            </li>
+
+                        {% elif risk == "medium" %}
+
+                            <li>
+                                <i class="bi bi-check-circle-fill"></i>
+                                Monitor appetite, activity, water intake and
+                                any reported symptoms closely.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle-fill"></i>
+                                Arrange veterinary advice if symptoms persist,
+                                worsen or new symptoms appear.
+                            </li>
+
+                        {% else %}
+
+                            <li>
+                                <i class="bi bi-check-circle-fill"></i>
+                                Continue routine health checks and observe
+                                changes in normal behaviour.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle-fill"></i>
+                                Keep clean drinking water and suitable feed
+                                available.
+                            </li>
+
+                        {% endif %}
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Maintain a clean, comfortable living area and
+                            record any new symptoms.
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            If breathing difficulty, severe weakness or rapid
+                            deterioration occurs, seek urgent veterinary help
+                            regardless of the predicted risk level.
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                
+
+            {% else %}
+
+                <div class="empty-ai">
+                    <i class="bi bi-cpu"></i>
+                    <strong>AI assessment is not available</strong>
+                    <p class="small mb-0 mt-2">
+                        No AI risk classification was generated for this report.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+
+    <!-- ADDITIONAL NOTES -->
+
+    <section class="report-section">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="bi bi-journal-text"></i>
+            </div>
+            <div>
+                <h4>Additional Notes</h4>
+                <p>Extra observations provided with this report</p>
+            </div>
+        </div>
+
+        <div class="notes-content">
+            {{ report.notes or "No additional notes were provided." }}
+        </div>
+
+    </section>
+
+
+    <!-- VERIFICATION STATUS -->
+
+    <section class="report-section">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <div>
+                <h4>Report Verification</h4>
+                <p>Review and verification information</p>
+            </div>
+        </div>
+
+        <div class="verification-card">
+
+            <div class="verification-icon">
+                {% if verification == "verified" %}
+                    <i class="bi bi-patch-check-fill"></i>
+                {% elif verification == "rejected" %}
+                    <i class="bi bi-x-circle-fill"></i>
+                {% elif verification == "field_reviewed" %}
+                    <i class="bi bi-person-check-fill"></i>
+                {% else %}
+                    <i class="bi bi-hourglass-split"></i>
+                {% endif %}
+            </div>
+
+            <div>
+                <h6>
+                    {% if verification == "verified" %}
+                        Verified by Administrator
+                    {% elif verification == "rejected" %}
+                        Report Rejected
+                    {% elif verification == "field_reviewed" %}
+                        Reviewed by Field Representative
+                    {% else %}
+                        Awaiting Verification
+                    {% endif %}
+                </h6>
+
+                <p>
+                    {% if verification == "verified" %}
+                        This report has been verified by an administrator.
+                    {% elif verification == "rejected" %}
+                        This report has been marked as rejected by an administrator.
+                    {% elif verification == "field_reviewed" %}
+                        A field representative has reviewed this report.
+                        Final administrator verification is separate.
+                    {% else %}
+                        This report has not yet completed the review process.
+                    {% endif %}
+                </p>
+            </div>
+
+        </div>
+
+        {% if report.verified_at %}
+            <p class="text-muted small mt-3 mb-0">
+                <i class="bi bi-calendar-check me-1"></i>
+                Final verification date:
+                {{ report.verified_at.strftime("%d %b %Y, %I:%M %p") }}
+            </p>
+        {% endif %}
+
+    </section>
+
+
+    <!-- ACTIONS -->
+
+    <div class="report-actions no-print">
+
+        <a href="{{ url_for('health.animal_reports', animal_id=report.animal_id) }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-clock-history me-2"></i>
+            Health History
+        </a>
+
+        <button onclick="window.print()" class="btn btn-success">
+            <i class="bi bi-printer me-2"></i>
+            Print Health Report
+        </button>
+
+    </div>
+
+</div>
+
+{% endblock %}

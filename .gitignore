@@ -1,0 +1,17 @@
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# ML trained models
+ml/trained_models/*.joblib
+
+# Large processed datasets
+ml/data/processed/cattle_cleaned.csv
+
+# Cache
+.pytest_cache/

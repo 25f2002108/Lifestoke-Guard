@@ -1,0 +1,827 @@
+
+{% extends "base.html" %}
+
+{% block title %}Owner Dashboard | LivestockGuard AI{% endblock %}
+
+{% block extra_css %}
+<style>
+.owner-dashboard {
+    max-width: 1250px;
+    margin: 10px auto 45px;
+    color: #263b2e;
+}
+
+.welcome-panel {
+    background: linear-gradient(120deg, #174c37, #287451);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-panel h2 {
+    font-weight: 850;
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.welcome-panel p {
+    color: rgba(255,255,255,.8);
+    margin: 0;
+}
+
+.welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.welcome-actions .btn {
+    font-weight: 700;
+    border-radius: 9px;
+    padding: 10px 17px;
+}
+
+.dashboard-stat {
+    background: white;
+    border: 1px solid #e6ede8;
+    border-radius: 15px;
+    padding: 19px;
+    height: 100%;
+    box-shadow: 0 3px 13px rgba(20,55,32,.035);
+}
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 21px;
+}
+
+.stat-icon.green { background: #e7f5eb; color: #28764a; }
+.stat-icon.red { background: #fff0ec; color: #bd4935; }
+.stat-icon.yellow { background: #fff6df; color: #a47717; }
+.stat-icon.blue { background: #eaf2fb; color: #386caa; }
+
+.stat-number {
+    font-size: 27px;
+    font-weight: 850;
+    margin-top: 15px;
+    color: #254432;
+}
+
+.stat-label {
+    color: #829087;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dashboard-section {
+    background: white;
+    border: 1px solid #e6ede8;
+    border-radius: 16px;
+    padding: 23px;
+    margin-top: 23px;
+    box-shadow: 0 3px 13px rgba(20,55,32,.035);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 19px;
+}
+
+.section-heading h4 {
+    font-size: 18px;
+    font-weight: 850;
+    color: #254b34;
+    margin: 0;
+}
+
+.section-heading p {
+    color: #89958c;
+    font-size: 12px;
+    margin: 4px 0 0;
+}
+
+.section-link {
+    color: #28734b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.animal-card {
+    border: 1px solid #e8eee9;
+    border-radius: 13px;
+    padding: 17px;
+    height: 100%;
+    transition: .2s;
+}
+
+.animal-card:hover {
+    border-color: #a8cfb3;
+    transform: translateY(-2px);
+}
+
+.animal-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #eaf5ed;
+    color: #287448;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.animal-name {
+    color: #294735;
+    font-size: 16px;
+    font-weight: 850;
+    margin-bottom: 3px;
+}
+
+.animal-tag {
+    color: #87938a;
+    font-size: 11px;
+}
+
+.animal-details {
+    border-top: 1px solid #edf1ed;
+    margin-top: 14px;
+    padding-top: 13px;
+    color: #68776d;
+    font-size: 12px;
+}
+
+.animal-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.animal-actions .btn {
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
+}
+
+.risk-pill {
+    display: inline-block;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 850;
+    border-radius: 7px;
+}
+
+.risk-low { background: #e7f5eb; color: #267447; }
+.risk-medium { background: #fff4d9; color: #936500; }
+.risk-high { background: #ffebe6; color: #b33f2d; }
+.risk-unknown { background: #edf1ee; color: #68766d; }
+
+.activity-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.activity-row:last-child { border-bottom: none; }
+
+.activity-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf6ef;
+    color: #287448;
+    font-size: 17px;
+}
+
+.activity-title {
+    font-weight: 750;
+    color: #344c3b;
+    font-size: 13px;
+}
+
+.activity-description {
+    color: #89958c;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.quick-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    border: 1px solid #e8eee9;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #294735;
+    height: 100%;
+    transition: .2s;
+}
+
+.quick-link:hover {
+    background: #f5faf6;
+    border-color: #a8cfb3;
+    color: #174c37;
+    transform: translateY(-2px);
+}
+
+.quick-link i {
+    font-size: 22px;
+    color: #328052;
+}
+
+.quick-link strong {
+    display: block;
+    font-size: 13px;
+}
+
+.quick-link small {
+    color: #87938a;
+    font-size: 11px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px 15px;
+    color: #829087;
+}
+
+.empty-state i {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 10px;
+    color: #9bb9a2;
+}
+
+@media(max-width: 600px) {
+    .welcome-panel { padding: 22px; }
+    .welcome-panel h2 { font-size: 22px; }
+    .dashboard-section { padding: 17px; }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+{% set animals = user.animals|selectattr('is_active')|list %}
+{% set ns = namespace(total_reports=0, high=0, medium=0, low=0) %}
+
+{% for animal in animals %}
+    {% for report in animal.health_reports %}
+        {% set ns.total_reports = ns.total_reports + 1 %}
+        {% set report_risk = (report.ai_risk_level or '')|lower %}
+
+        {% if report_risk == 'high' %}
+            {% set ns.high = ns.high + 1 %}
+        {% elif report_risk == 'medium' %}
+            {% set ns.medium = ns.medium + 1 %}
+        {% elif report_risk == 'low' %}
+            {% set ns.low = ns.low + 1 %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
+
+<div class="owner-dashboard">
+
+    <!-- WELCOME -->
+
+    <section class="welcome-panel">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+            <div>
+                <div class="small fw-bold text-uppercase mb-2"
+                     style="letter-spacing:1.3px;color:#b9dfc4;">
+                    Owner Control Centre
+                </div>
+
+                <h2>Welcome back, {{ user.name }}!</h2>
+
+                <p>
+                    Manage your livestock, monitor their health
+                    and stay updated with important reminders.
+                </p>
+            </div>
+
+            <div class="text-end">
+                <i class="bi bi-heart-pulse-fill"
+                   style="font-size:48px;opacity:.3;"></i>
+            </div>
+
+        </div>
+
+        <div class="welcome-actions">
+            <a href="{{ url_for('animals.add_animal') }}"
+               class="btn btn-light">
+                <i class="bi bi-plus-circle me-2"></i>
+                Register Animal
+            </a>
+
+            <a href="{{ url_for('animals.list_animals') }}"
+               class="btn btn-outline-light">
+                <i class="bi bi-cow me-2"></i>
+                My Livestock
+            </a>
+
+            <a href="{{ url_for('health.reports') }}"
+               class="btn btn-outline-light">
+                <i class="bi bi-file-medical me-2"></i>
+                Health Reports
+            </a>
+        </div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <div class="row g-3">
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-stat">
+                <div class="stat-top">
+                    <span class="stat-label">MY ANIMALS</span>
+                    <div class="stat-icon green">
+                        <i class="bi bi-cow"></i>
+                    </div>
+                </div>
+                <div class="stat-number">{{ animals|length }}</div>
+                <div class="stat-label">Active registered animals</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-stat">
+                <div class="stat-top">
+                    <span class="stat-label">HEALTH REPORTS</span>
+                    <div class="stat-icon blue">
+                        <i class="bi bi-file-medical"></i>
+                    </div>
+                </div>
+                <div class="stat-number">{{ ns.total_reports }}</div>
+                <div class="stat-label">Reports submitted</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-stat">
+                <div class="stat-top">
+                    <span class="stat-label">HIGH RISK</span>
+                    <div class="stat-icon red">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="stat-number">{{ ns.high }}</div>
+                <div class="stat-label">High-risk assessments</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="dashboard-stat">
+                <div class="stat-top">
+                    <span class="stat-label">MODERATE RISK</span>
+                    <div class="stat-icon yellow">
+                        <i class="bi bi-eye"></i>
+                    </div>
+                </div>
+                <div class="stat-number">{{ ns.medium }}</div>
+                <div class="stat-label">Moderate-risk assessments</div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MY LIVESTOCK -->
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <div>
+                <h4>
+                    <i class="bi bi-cow me-2"></i>
+                    My Livestock
+                </h4>
+                <p>Your registered animals and their latest health status</p>
+            </div>
+
+            <a href="{{ url_for('animals.list_animals') }}"
+               class="section-link">
+                View All <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        {% if animals %}
+
+            <div class="row g-3">
+
+                {% for animal in animals|sort(attribute='created_at', reverse=true) %}
+
+                    {% set reports = animal.health_reports|sort(attribute='created_at', reverse=true) %}
+                    {% set latest = reports[0] if reports else none %}
+                    {% set risk = (latest.ai_risk_level or '')|lower if latest else '' %}
+
+                    <div class="col-md-6 col-xl-4">
+
+                        <div class="animal-card">
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <div class="animal-avatar">
+                                    {% if animal.species == 'buffalo' %}
+                                        <i class="bi bi-water"></i>
+                                    {% else %}
+                                        <i class="bi bi-cow"></i>
+                                    {% endif %}
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <div class="animal-name">
+                                        {{ animal.name or "Unnamed Animal" }}
+                                    </div>
+                                    <div class="animal-tag">
+                                        {{ animal.tag_code }}
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="animal-details">
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Species</span>
+                                    <strong>{{ animal.species|title }}</strong>
+                                </div>
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Breed</span>
+                                    <strong>{{ animal.breed or "Not specified" }}</strong>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Latest AI risk</span>
+
+                                    {% if risk == 'high' %}
+                                        <span class="risk-pill risk-high">High Risk</span>
+                                    {% elif risk == 'medium' %}
+                                        <span class="risk-pill risk-medium">Moderate Risk</span>
+                                    {% elif risk == 'low' %}
+                                        <span class="risk-pill risk-low">Low Risk</span>
+                                    {% else %}
+                                        <span class="risk-pill risk-unknown">Not assessed</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if latest %}
+                                    <div class="mt-2">
+                                        <span class="text-muted">
+                                            Last report:
+                                            {{ latest.created_at.strftime('%d %b %Y') if latest.created_at else 'Unknown' }}
+                                        </span>
+                                    </div>
+                                {% else %}
+                                    <div class="mt-2 text-muted">
+                                        No health report submitted yet.
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="animal-actions">
+
+                                <a href="{{ url_for('animals.animal_detail', animal_id=animal.id) }}"
+                                   class="btn btn-outline-success">
+                                    <i class="bi bi-eye me-1"></i>
+                                    View Animal
+                                </a>
+
+                                <a href="{{ url_for('health.add_report', animal_id=animal.id) }}"
+                                   class="btn btn-success">
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Health Report
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <i class="bi bi-cow"></i>
+                <h5 class="fw-bold">No animals registered yet</h5>
+                <p class="small">
+                    Register your first animal to start managing its health.
+                </p>
+                <a href="{{ url_for('animals.add_animal') }}"
+                   class="btn btn-success">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Register Your First Animal
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- HEALTH SUMMARY -->
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <div>
+                <h4>
+                    <i class="bi bi-heart-pulse me-2"></i>
+                    Health Overview
+                </h4>
+                <p>Summary of AI risk classifications across your reports</p>
+            </div>
+
+            <a href="{{ url_for('health.reports') }}"
+               class="section-link">
+                All Reports <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <div class="info-item">
+                    <div class="stat-label">LOW RISK</div>
+                    <div class="stat-number text-success">{{ ns.low }}</div>
+                    <small class="text-muted">Low-risk assessments</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-item">
+                    <div class="stat-label">MODERATE RISK</div>
+                    <div class="stat-number" style="color:#a47717;">
+                        {{ ns.medium }}
+                    </div>
+                    <small class="text-muted">Moderate-risk assessments</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-item">
+                    <div class="stat-label">HIGH RISK</div>
+                    <div class="stat-number text-danger">{{ ns.high }}</div>
+                    <small class="text-muted">High-risk assessments</small>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="small text-muted mt-3 mb-0">
+            Risk counts represent report assessments, not unique animals.
+        </p>
+
+    </section>
+
+
+    <!-- REMINDERS AND ALERTS -->
+
+    <div class="row g-3">
+
+        <div class="col-lg-6">
+
+            <section class="dashboard-section h-100">
+
+                <div class="section-heading">
+                    <div>
+                        <h4>
+                            <i class="bi bi-calendar-check me-2"></i>
+                            Reminders
+                        </h4>
+                        <p>Keep track of upcoming livestock care activities</p>
+                    </div>
+
+                    <a href="{{ url_for('reminders.list_reminders') }}"
+                       class="section-link">
+                        View All
+                    </a>
+                </div>
+
+                {% set reminders = user.reminders|sort(attribute='due_date') %}
+
+                {% if reminders %}
+
+                    {% for reminder in reminders[:4] %}
+
+                        <div class="activity-row">
+
+                            <div class="activity-icon">
+                                <i class="bi bi-bell"></i>
+                            </div>
+
+                            <div class="flex-grow-1">
+                                <div class="activity-title">
+                                    {{ reminder.title }}
+                                </div>
+
+                                <div class="activity-description">
+                                    {{ reminder.animal.name if reminder.animal else "General reminder" }}
+                                    ·
+                                    {{ reminder.due_date.strftime('%d %b %Y') if reminder.due_date else "Date unavailable" }}
+                                </div>
+                            </div>
+
+                            {% if reminder.is_completed %}
+                                <span class="badge bg-success">Completed</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <i class="bi bi-calendar2-check"></i>
+                        <strong>No reminders yet</strong>
+                        <p class="small mb-0">
+                            Your livestock reminders will appear here.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+                <a href="{{ url_for('reminders.list_reminders') }}"
+                   class="btn btn-outline-success btn-sm mt-3">
+                    Manage Reminders
+                </a>
+
+            </section>
+
+        </div>
+
+
+        <div class="col-lg-6">
+
+            <section class="dashboard-section h-100">
+
+                <div class="section-heading">
+                    <div>
+                        <h4>
+                            <i class="bi bi-bell-fill me-2"></i>
+                            Health Alerts
+                        </h4>
+                        <p>Important notifications about your animals</p>
+                    </div>
+
+                    <a href="{{ url_for('alerts.list_alerts') }}"
+                       class="section-link">
+                        View All
+                    </a>
+                </div>
+
+                {% set alerts = user.alerts|sort(attribute='created_at', reverse=true) %}
+
+                {% if alerts %}
+
+                    {% for alert in alerts[:4] %}
+
+                        <div class="activity-row">
+
+                            <div class="activity-icon"
+                                 style="background:#fff0eb;color:#b94a36;">
+                                <i class="bi bi-exclamation-circle"></i>
+                            </div>
+
+                            <div class="flex-grow-1">
+                                <div class="activity-title">
+                                    {{ alert.title }}
+                                </div>
+
+                                <div class="activity-description">
+                                    {{ alert.animal.name if alert.animal else "Livestock alert" }}
+                                    ·
+                                    {{ alert.created_at.strftime('%d %b %Y') if alert.created_at else "" }}
+                                </div>
+                            </div>
+
+                            {% if alert.is_read %}
+                                <span class="badge bg-secondary">Read</span>
+                            {% else %}
+                                <span class="badge bg-danger">New</span>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <i class="bi bi-shield-check"></i>
+                        <strong>No alerts right now</strong>
+                        <p class="small mb-0">
+                            New health alerts will appear here.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+                <a href="{{ url_for('alerts.list_alerts') }}"
+                   class="btn btn-outline-success btn-sm mt-3">
+                    View All Alerts
+                </a>
+
+            </section>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACCESS -->
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <div>
+                <h4>Quick Access</h4>
+                <p>Common livestock management activities</p>
+            </div>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <a href="{{ url_for('animals.add_animal') }}"
+                   class="quick-link">
+                    <i class="bi bi-plus-circle"></i>
+                    <div>
+                        <strong>Register Animal</strong>
+                        <small>Add a new animal to your herd</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="{{ url_for('health.reports') }}"
+                   class="quick-link">
+                    <i class="bi bi-file-medical"></i>
+                    <div>
+                        <strong>Health History</strong>
+                        <small>Review previous health reports</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="{{ url_for('reminders.list_reminders') }}"
+                   class="quick-link">
+                    <i class="bi bi-calendar-check"></i>
+                    <div>
+                        <strong>Care Reminders</strong>
+                        <small>Manage upcoming activities</small>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

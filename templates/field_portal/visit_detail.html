@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Visit Report | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <a href="{{ url_for('field_portal.dashboard') }}"
+       class="text-decoration-none">
+        ← Back to Dashboard
+    </a>
+
+    <h2 class="mt-3">Field Visit Report</h2>
+    <p class="text-muted">
+        Record the observations and actions from this visit.
+    </p>
+
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-body p-4">
+
+            <h5 class="mb-3">Visit Information</h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+                    <strong>Animal Tag:</strong>
+                    <p>{{ visit.animal.tag_code if visit.animal else "Not linked" }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Owner:</strong>
+                    <p>{{ visit.owner.name if visit.owner else "Not available" }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Visit Date:</strong>
+                    <p>
+                        {{ visit.visit_date.strftime('%d %b %Y, %I:%M %p') if visit.visit_date else "-" }}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Purpose:</strong>
+                    <p>{{ visit.purpose or "-" }}</p>
+                </div>
+
+            </div>
+
+            <hr>
+
+            {% if visit.status == "completed" %}
+
+                <div class="alert alert-success">
+                    This visit has been completed.
+                </div>
+
+                <h6>Observations</h6>
+                <p>{{ visit.observations or "No observations recorded." }}</p>
+
+                <h6>Action Taken</h6>
+                <p>{{ visit.action_taken or "No action recorded." }}</p>
+
+            {% else %}
+
+                <form method="POST">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Observations
+                        </label>
+
+                        <textarea name="observations"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Describe the animal's condition and your observations..."
+                                  required>{{ visit.observations or "" }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Action Taken
+                        </label>
+
+                        <textarea name="action_taken"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Describe advice, follow-up, or action taken...">{{ visit.action_taken or "" }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">
+                            Visit Status
+                        </label>
+
+                        <select name="status"
+                                class="form-select"
+                                required>
+
+                            <option value="in_progress"
+                                {% if visit.status == "in_progress" %}selected{% endif %}>
+                                In Progress
+                            </option>
+
+                            <option value="completed">
+                                Completed
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Save Visit Report
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

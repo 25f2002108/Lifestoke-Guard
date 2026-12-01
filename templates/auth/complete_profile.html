@@ -1,0 +1,109 @@
+
+{% extends "base.html" %}
+
+{% block title %}Complete Your Profile | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-7 col-lg-6">
+
+            <div class="card shadow-sm border-0 rounded-4">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+
+                        <div class="mb-3">
+                            <i class="bi bi-geo-alt-fill text-success"
+                               style="font-size: 42px;"></i>
+                        </div>
+
+                        <h3 class="fw-bold">
+                            Complete Your Profile
+                        </h3>
+
+                        <p class="text-muted">
+                            Welcome back, {{ current_user.name }}!
+                        </p>
+
+                    </div>
+
+                    <div class="alert alert-info">
+                        Your account is already registered.
+                        Please select your village to complete
+                        your profile and continue.
+                    </div>
+
+                    {% if villages %}
+
+                        <form method="POST">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <div class="mb-4">
+
+                                <label class="form-label fw-semibold">
+                                    Select Your Village *
+                                </label>
+
+                                <select name="village_id"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">
+                                        Choose your village
+                                    </option>
+
+                                    {% for village in villages %}
+                                        <option value="{{ village.id }}">
+                                            {{ village.name }}
+                                            {% if village.district %}
+                                                - {{ village.district }}
+                                            {% endif %}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-success w-100">
+                                Save Village and Continue
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <div class="alert alert-warning">
+                            No villages have been added yet.
+                            Please contact the administrator.
+                        </div>
+
+                    {% endif %}
+
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('auth.logout') }}"
+                           class="text-muted">
+                            Logout
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

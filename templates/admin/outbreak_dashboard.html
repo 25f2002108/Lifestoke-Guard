@@ -1,0 +1,203 @@
+
+{% extends "base.html" %}
+
+{% block title %}Outbreak Surveillance | LivestockGuard AI{% endblock %}
+
+{% block extra_css %}
+<style>
+.outbreak-page {
+    max-width: 1450px;
+    margin: auto;
+    color: #26392e;
+}
+.outbreak-hero {
+    background: linear-gradient(120deg, #123d2c, #26734e);
+    color: white;
+    padding: 28px;
+    border-radius: 18px;
+    margin-bottom: 24px;
+}
+.outbreak-stat {
+    background: white;
+    border: 1px solid #e8eee9;
+    border-radius: 15px;
+    padding: 20px;
+    height: 100%;
+}
+.outbreak-stat small {
+    color: #78877e;
+    font-weight: 600;
+}
+.outbreak-stat h2 {
+    font-weight: 800;
+    margin: 8px 0 0;
+}
+.village-card {
+    background: white;
+    border: 1px solid #e8eee9;
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 16px;
+}
+.cluster-row {
+    background: #fff8ed;
+    border: 1px solid #f3e4c9;
+    border-radius: 10px;
+    padding: 13px;
+    margin-top: 10px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="outbreak-page">
+
+    <div class="outbreak-hero">
+        <div class="d-flex justify-content-between flex-wrap gap-3">
+            <div>
+                <div class="small text-uppercase fw-bold">
+                    LivestockGuard AI / Surveillance
+                </div>
+                <h2 class="fw-bold mt-2">Village Health Surveillance</h2>
+                <p class="mb-0 text-white-50">
+                    Monitor reported symptom patterns across registered villages.
+                </p>
+            </div>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="btn btn-light align-self-start">
+                <i class="bi bi-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <form method="GET" class="d-flex align-items-center gap-2 mb-4">
+        <label for="days" class="fw-semibold">Monitoring period</label>
+        <select name="days" id="days" class="form-select"
+                style="max-width:150px"
+                onchange="this.form.submit()">
+            <option value="7" {% if summary.period_days == 7 %}selected{% endif %}>
+                7 days
+            </option>
+            <option value="14" {% if summary.period_days == 14 %}selected{% endif %}>
+                14 days
+            </option>
+            <option value="30" {% if summary.period_days == 30 %}selected{% endif %}>
+                30 days
+            </option>
+        </select>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="outbreak-stat">
+                <small>REGISTERED VILLAGES</small>
+                <h2>{{ summary.total_villages }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="outbreak-stat">
+                <small>VILLAGES WITH CLUSTERS</small>
+                <h2 class="text-danger">{{ summary.villages_with_clusters }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="outbreak-stat">
+                <small>AFFECTED ANIMALS</small>
+                <h2>{{ summary.total_affected_animals }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="outbreak-stat">
+                <small>ILLNESS REPORTS</small>
+                <h2>{{ summary.total_illness_reports }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-warning">
+        <strong>Important:</strong> These are suspected symptom clusters
+        based on submitted reports. They are not confirmed disease outbreaks.
+        Field review and veterinary assessment may be required.
+    </div>
+
+    <h5 class="fw-bold mb-3">Village monitoring results</h5>
+
+    {% for village in summary.villages %}
+        <div class="village-card">
+
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1">{{ village.village_name }}</h5>
+                    <div class="text-muted small">
+                        {{ village.district }}, {{ village.state }}
+                    </div>
+                </div>
+
+                {% if village.has_suspected_cluster %}
+                    <span class="badge text-bg-danger align-self-start">
+                        Suspected cluster
+                    </span>
+                {% else %}
+                    <span class="badge text-bg-success align-self-start">
+                        No detected cluster
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="row g-3 mt-2">
+                <div class="col-6 col-md-3">
+                    <small class="text-muted">Illness reports</small>
+                    <div class="fw-bold">{{ village.total_illness_reports }}</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <small class="text-muted">Affected animals</small>
+                    <div class="fw-bold">{{ village.affected_animals }}</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <small class="text-muted">Field reviewed</small>
+                    <div class="fw-bold">{{ village.field_reviewed_animals }}</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <small class="text-muted">Pending review</small>
+                    <div class="fw-bold">{{ village.pending_animals }}</div>
+                </div>
+            </div>
+
+            {% if village.detected_clusters %}
+                <hr>
+                <h6 class="fw-bold">Detected symptom patterns</h6>
+
+                {% for cluster in village.detected_clusters %}
+                    <div class="cluster-row">
+                        <div class="d-flex justify-content-between flex-wrap gap-2">
+                            <strong>{{ cluster.pattern }}</strong>
+                            <span class="text-danger fw-bold">
+                                {{ cluster.affected_animals }} animals
+                            </span>
+                        </div>
+
+                        <div class="small text-muted mt-2">
+                            {{ cluster.report_count }} reports ·
+                            {{ cluster.verified_animals }} admin-verified ·
+                            {{ cluster.field_reviewed_animals }} field-reviewed ·
+                            {{ cluster.pending_animals }} pending
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted small mt-3 mb-0">
+                    No symptom pattern has reached the current
+                    {{ 3 }}-animal cluster threshold during this period.
+                </p>
+            {% endif %}
+
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No villages have been registered yet.
+        </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

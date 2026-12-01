@@ -1,0 +1,318 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reminder Management | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="main-container py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Reminder Management</h2>
+        <p class="text-muted">
+            Schedule livestock healthcare activities and monitor owner follow-ups.
+        </p>
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Reminders</p>
+                    <h3 class="fw-bold">{{ stats.total }}</h3>
+                    <i class="bi bi-calendar3 text-primary"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Pending</p>
+                    <h3 class="fw-bold text-warning">{{ stats.pending }}</h3>
+                    <i class="bi bi-clock text-warning"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Completed</p>
+                    <h3 class="fw-bold text-success">{{ stats.completed }}</h3>
+                    <i class="bi bi-check-circle text-success"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Overdue</p>
+                    <h3 class="fw-bold text-danger">{{ stats.overdue }}</h3>
+                    <i class="bi bi-exclamation-circle text-danger"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- CREATE REMINDER -->
+
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-plus-circle text-success"></i>
+                        Create Reminder
+                    </h5>
+
+                    <form method="POST">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Reminder Title
+                            </label>
+                            <input type="text"
+                                   name="title"
+                                   class="form-control"
+                                   maxlength="150"
+                                   placeholder="e.g. Vaccination Follow-up"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Description
+                            </label>
+                            <textarea name="description"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Enter instructions..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Reminder Category
+                            </label>
+                            <select name="reminder_type" class="form-select">
+                                <option value="general">General Care</option>
+                                <option value="vaccination">Vaccination</option>
+                                <option value="deworming">Deworming</option>
+                                <option value="health_checkup">Health Check-up</option>
+                                <option value="feeding">Feeding</option>
+                                <option value="follow_up">Health Follow-up</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Assign To
+                            </label>
+                            <select name="target_type"
+                                    id="targetType"
+                                    class="form-select"
+                                    required>
+                                <option value="all">All Active Owners</option>
+                                <option value="village">Specific Village</option>
+                                <option value="owner">Individual Owner</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3 d-none" id="villageSection">
+                            <label class="form-label fw-semibold">
+                                Select Village
+                            </label>
+                            <select name="village_id"
+                                    id="villageId"
+                                    class="form-select">
+                                <option value="">Choose Village</option>
+                                {% for village in villages %}
+                                <option value="{{ village.id }}">
+                                    {{ village.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3 d-none" id="ownerSection">
+                            <label class="form-label fw-semibold">
+                                Select Owner
+                            </label>
+                            <select name="owner_id"
+                                    id="ownerId"
+                                    class="form-select">
+                                <option value="">Choose Owner</option>
+                                {% for owner in owners %}
+                                <option value="{{ owner.id }}">
+                                    {{ owner.name }} ({{ owner.email }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                Due Date and Time
+                            </label>
+                            <input type="datetime-local"
+                                   name="due_date"
+                                   class="form-control"
+                                   min="{{ none }}"
+                                   required>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success w-100"
+                                onclick="return confirm('Create reminders for the selected owners?')">
+                            <i class="bi bi-calendar-check"></i>
+                            Assign Reminder
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- REMINDER HISTORY -->
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-list-check"></i>
+                        Reminder Records
+                    </h5>
+
+                    {% if reminders %}
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Reminder</th>
+                                    <th>Owner</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for reminder in reminders %}
+
+                                <tr>
+                                    <td>
+                                        <strong>{{ reminder.title }}</strong>
+                                        <div class="small text-muted">
+                                            {{ reminder.reminder_type|replace('_', ' ')|title }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {{ reminder.owner.name if reminder.owner else 'Unknown' }}
+                                    </td>
+
+                                    <td>
+                                        <small>
+                                            {{ reminder.due_date.strftime('%d %b %Y') }}
+                                            <br>
+                                            {{ reminder.due_date.strftime('%I:%M %p') }}
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        {% if reminder.is_completed %}
+                                            <span class="badge bg-success">
+                                                Completed
+                                            </span>
+                                        {% elif reminder.due_date < now %}
+                                            <span class="badge bg-danger">
+                                                Overdue
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">
+                                                Pending
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="text-center py-5">
+                        <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                        <p class="text-muted mt-3">
+                            No reminders have been created yet.
+                        </p>
+                    </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const target = document.getElementById("targetType");
+
+    const villageSection = document.getElementById("villageSection");
+    const ownerSection = document.getElementById("ownerSection");
+
+    const villageId = document.getElementById("villageId");
+    const ownerId = document.getElementById("ownerId");
+
+    function updateTarget() {
+
+        const isVillage = target.value === "village";
+        const isOwner = target.value === "owner";
+
+        villageSection.classList.toggle("d-none", !isVillage);
+        ownerSection.classList.toggle("d-none", !isOwner);
+
+        villageId.required = isVillage;
+        ownerId.required = isOwner;
+
+        if (!isVillage) villageId.value = "";
+        if (!isOwner) ownerId.value = "";
+    }
+
+    target.addEventListener("change", updateTarget);
+    updateTarget();
+
+});
+</script>
+
+{% endblock %}

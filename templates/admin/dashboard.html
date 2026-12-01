@@ -1,0 +1,724 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Control Centre | LivestockGuard AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-dashboard {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 12px 22px 45px;
+        color: #23352b;
+    }
+
+    .admin-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(120deg, #103b2b, #176044 65%, #25805a);
+        border-radius: 22px;
+        padding: 34px;
+        color: white;
+        margin-bottom: 30px;
+        box-shadow: 0 12px 30px rgba(18, 69, 47, .15);
+    }
+
+    .admin-hero::after {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        right: -80px;
+        top: -130px;
+        border: 45px solid rgba(255,255,255,.07);
+        border-radius: 50%;
+    }
+
+    .hero-label {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #b9e5ce;
+    }
+
+    .admin-hero h1 {
+        font-size: clamp(25px, 4vw, 36px);
+        font-weight: 800;
+        margin: 12px 0 8px;
+    }
+
+    .admin-hero p {
+        color: #d1e7d9;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .admin-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,.13);
+        border: 1px solid rgba(255,255,255,.2);
+        padding: 10px 15px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin: 30px 0 16px;
+    }
+
+    .section-heading h4 {
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0;
+        color: #20382b;
+    }
+
+    .section-heading p {
+        font-size: 12px;
+        color: #849189;
+        margin: 4px 0 0;
+    }
+
+    .stat-card {
+        height: 100%;
+        background: white;
+        border: 1px solid #e9eee9;
+        border-radius: 17px;
+        padding: 22px;
+        transition: .25s ease;
+        box-shadow: 0 4px 15px rgba(25, 55, 37, .035);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(25, 55, 37, .09);
+        border-color: #c9dfd0;
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        font-size: 21px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #849087;
+        font-weight: 600;
+        margin-top: 18px;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        line-height: 1.2;
+        font-weight: 800;
+        color: #23382b;
+        margin-top: 5px;
+    }
+
+    .stat-description {
+        font-size: 11px;
+        color: #9aa49d;
+        margin-top: 8px;
+    }
+
+    .stat-green { background: #e5f4e9; color: #21834c; }
+    .stat-blue { background: #e8f1ff; color: #3975cb; }
+    .stat-orange { background: #fff2df; color: #d58b27; }
+    .stat-purple { background: #f1eaff; color: #8860c5; }
+    .stat-red { background: #ffebeb; color: #d94a4a; }
+
+    .priority-panel {
+        background: #fff;
+        border: 1px solid #e9eee9;
+        border-radius: 18px;
+        padding: 24px;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(25, 55, 37, .035);
+    }
+
+    .priority-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f2ef;
+    }
+
+    .priority-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .priority-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        font-size: 17px;
+    }
+
+    .priority-item h6 {
+        font-size: 13px;
+        font-weight: 750;
+        margin: 1px 0 5px;
+    }
+
+    .priority-item p {
+        font-size: 11px;
+        color: #89948c;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .workspace-card {
+        height: 100%;
+        background: white;
+        border: 1px solid #e9eee9;
+        border-radius: 18px;
+        padding: 23px;
+        transition: .25s ease;
+        box-shadow: 0 4px 15px rgba(25, 55, 37, .035);
+    }
+
+    .workspace-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px rgba(25, 55, 37, .08);
+    }
+
+    .workspace-icon {
+        width: 49px;
+        height: 49px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        font-size: 22px;
+        margin-bottom: 17px;
+    }
+
+    .workspace-card h5 {
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .workspace-card p {
+        color: #89948c;
+        font-size: 12px;
+        line-height: 1.7;
+        min-height: 62px;
+        margin-bottom: 17px;
+    }
+
+    .workspace-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: #176044;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .workspace-link:hover {
+        color: #25805a;
+        gap: 12px;
+    }
+
+    .quick-action {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: white;
+        border: 1px solid #e9eee9;
+        border-radius: 13px;
+        padding: 15px;
+        text-decoration: none;
+        color: #34473a;
+        transition: .2s;
+        height: 100%;
+    }
+
+    .quick-action:hover {
+        border-color: #a9cdb5;
+        background: #f8fcf8;
+        color: #176044;
+        transform: translateY(-2px);
+    }
+
+    .quick-action i {
+        font-size: 20px;
+        color: #24744e;
+    }
+
+    .quick-action span {
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .admin-footer-note {
+        border-top: 1px solid #e8eee9;
+        margin-top: 35px;
+        padding-top: 18px;
+        color: #99a49b;
+        font-size: 11px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    @media(max-width: 768px) {
+        .admin-dashboard {
+            padding: 5px 10px 30px;
+        }
+
+        .admin-hero {
+            padding: 25px 20px;
+        }
+
+        .stat-value {
+            font-size: 27px;
+        }
+
+        .workspace-card p {
+            min-height: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="admin-dashboard">
+
+    <!-- WELCOME BANNER -->
+    <section class="admin-hero">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-4">
+
+            <div>
+                <div class="hero-label">
+                    LIVESTOCKGUARD AI / ADMINISTRATION
+                </div>
+
+                <h1>Control Centre</h1>
+
+                <p>
+                    Welcome back, {{ user.name }}.
+                    Monitor livestock health, manage operations and protect villages.
+                </p>
+            </div>
+
+            <div class="admin-badge">
+                <i class="bi bi-shield-lock-fill"></i>
+                SYSTEM ADMINISTRATOR
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- PLATFORM STATISTICS -->
+    <div class="section-heading">
+        <div>
+            <h4>Platform Overview</h4>
+            <p>Your platform's current database statistics</p>
+        </div>
+
+        <span class="small text-muted">
+            <i class="bi bi-database-check text-success me-1"></i>
+            Database connected
+        </span>
+    </div>
+
+
+    <div class="row g-3">
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon stat-blue">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+                <div class="stat-label">REGISTERED OWNERS</div>
+                <div class="stat-value">{{ stats.total_owners }}</div>
+                <div class="stat-description">Livestock owner accounts</div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon stat-green">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                    </div>
+                </div>
+                <div class="stat-label">REGISTERED ANIMALS</div>
+                <div class="stat-value">{{ stats.total_animals }}</div>
+                <div class="stat-description">Animals in the registry</div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon stat-orange">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+                </div>
+                <div class="stat-label">VILLAGES</div>
+                <div class="stat-value">{{ stats.total_villages }}</div>
+                <div class="stat-description">Villages registered</div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon stat-purple">
+                        <i class="bi bi-clipboard2-pulse-fill"></i>
+                    </div>
+                </div>
+                <div class="stat-label">HEALTH REPORTS</div>
+                <div class="stat-value">{{ stats.total_reports }}</div>
+                <div class="stat-description">Reports submitted</div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon stat-red">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </div>
+                </div>
+                <div class="stat-label">ILLNESS REPORTS</div>
+                <div class="stat-value text-danger">{{ stats.illness_reports }}</div>
+                <div class="stat-description">Submitted illness cases</div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MONITORING -->
+    <div class="section-heading">
+        <div>
+            <h4>Health Monitoring & Surveillance</h4>
+            <p>Important areas requiring administrator attention</p>
+        </div>
+    </div>
+
+
+    <div class="row g-3">
+
+        <div class="col-lg-6">
+            <div class="priority-panel">
+
+                <h6 class="fw-bold mb-1">
+                    <i class="bi bi-shield-check text-success me-2"></i>
+                    Monitoring Centre
+                </h6>
+
+                <p class="text-muted small mb-2">
+                    Access the platform's health surveillance tools.
+                </p>
+
+                <div class="priority-item">
+                    <div class="priority-icon stat-red">
+                        <i class="bi bi-activity"></i>
+                    </div>
+                    <div>
+                        <h6>Village Outbreak Surveillance</h6>
+                        <p>Identify unusual symptom patterns and suspected clusters across villages.</p>
+                        <a href="{{ url_for('admin.outbreak_dashboard') }}"
+                           class="workspace-link mt-2">
+                            Open surveillance <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="priority-item">
+                    <div class="priority-icon stat-blue">
+                        <i class="bi bi-file-medical"></i>
+                    </div>
+                    <div>
+                        <h6>Health Report Verification</h6>
+                        <p>Review owner submissions and manage pending report verification.</p>
+                        <a href="{{ url_for('health.reports') }}"
+                           class="workspace-link mt-2">
+                            Review reports <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="priority-item">
+                    <div class="priority-icon stat-green">
+                        <i class="bi bi-heart-pulse"></i>
+                    </div>
+                    <div>
+                        <h6>Animal Health Registry</h6>
+                        <p>Access registered animals and their individual health information.</p>
+                        <a href="{{ url_for('animals.list_animals') }}"
+                           class="workspace-link mt-2">
+                            Explore registry <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-lg-6">
+            <div class="priority-panel">
+
+                <h6 class="fw-bold mb-1">
+                    <i class="bi bi-building text-success me-2"></i>
+                    Platform Operations
+                </h6>
+
+                <p class="text-muted small mb-2">
+                    Manage the people and geographical coverage of the system.
+                </p>
+
+                <div class="priority-item">
+                    <div class="priority-icon stat-orange">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <div>
+                        <h6>Village Management</h6>
+                        <p>Add villages and maintain owner and livestock coverage.</p>
+                        <a href="{{ url_for('admin.villages') }}"
+                           class="workspace-link mt-2">
+                            Manage villages <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="priority-item">
+                    <div class="priority-icon stat-purple">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <div>
+                        <h6>Field Representatives</h6>
+                        <p>Manage representatives and assign field inspection visits.</p>
+                        <a href="{{ url_for('field_reps.list_representatives') }}"
+                           class="workspace-link mt-2">
+                            Manage representatives <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="priority-item">
+                    <div class="priority-icon stat-blue">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <h6>Animal & Owner Records</h6>
+                        <p>Explore registered livestock and associated owner information.</p>
+                        <a href="{{ url_for('animals.list_animals') }}"
+                           class="workspace-link mt-2">
+                            View records <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MANAGEMENT WORKSPACE -->
+     <a href="{{ url_for('admin.owners') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="fw-bold text-dark">Owner Management</h5>
+                            <p class="text-muted mb-0">
+                                View owners, inspect animals and manage accounts.
+                            </p>
+                        </div>
+                        <i class="bi bi-people fs-2 text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    <div class="section-heading">
+        <div>
+            <h4>Management Workspace</h4>
+            <p>Access your main administrative modules</p>
+        </div>
+    </div>
+
+
+    <div class="row g-3">
+
+        <div class="col-lg-4 col-md-6">
+            <div class="workspace-card">
+                <div class="workspace-icon stat-orange">
+                    <i class="bi bi-map-fill"></i>
+                </div>
+                <h5>Village Management</h5>
+                <p>
+                    Organise geographical coverage, add new villages
+                    and monitor registered livestock distribution.
+                </p>
+                <a href="{{ url_for('admin.villages') }}" class="workspace-link">
+                    Manage villages <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="workspace-card">
+                <div class="workspace-icon stat-red">
+                    <i class="bi bi-activity"></i>
+                </div>
+                <h5>Outbreak Surveillance</h5>
+                <p>
+                    Monitor suspected village-level outbreaks and
+                    review symptom patterns reported by livestock owners.
+                </p>
+                <a href="{{ url_for('admin.outbreak_dashboard') }}" class="workspace-link">
+                    Open surveillance <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="workspace-card">
+                <div class="workspace-icon stat-green">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <h5>Animal Registry</h5>
+                <p>
+                    Access animal records, physical tag information,
+                    owner details and individual health histories.
+                </p>
+                <a href="{{ url_for('animals.list_animals') }}" class="workspace-link">
+                    View animals <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="workspace-card">
+                <div class="workspace-icon stat-blue">
+                    <i class="bi bi-file-earmark-medical-fill"></i>
+                </div>
+                <h5>Health Reports</h5>
+                <p>
+                    Examine health submissions, review AI-assisted
+                    assessments and manage report verification.
+                </p>
+                <a href="{{ url_for('health.reports') }}" class="workspace-link">
+                    Review reports <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="workspace-card">
+                <div class="workspace-icon stat-purple">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
+                <h5>Field Representatives</h5>
+                <p>
+                    Add representatives, manage their accounts,
+                    assign visits and monitor field activities.
+                </p>
+                <a href="{{ url_for('field_reps.list_representatives') }}" class="workspace-link">
+                    Manage team <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="workspace-card">
+                <div class="workspace-icon stat-blue">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <h5>Administrator Account</h5>
+                <p>
+                    You are currently logged in as
+                    <strong>{{ user.name }}</strong>. End your administrator session securely.
+                </p>
+                <a href="{{ url_for('auth.logout') }}" class="workspace-link text-danger">
+                    Logout <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+    <div class="section-heading">
+        <div>
+            <h4>Quick Access</h4>
+            <p>Frequently used administrative actions</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-lg-4 col-md-6">
+            <a href="{{ url_for('admin.villages') }}" class="quick-action">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Manage / Add Villages</span>
+                <i class="bi bi-arrow-up-right ms-auto"></i>
+            </a>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <a href="{{ url_for('field_reps.list_representatives') }}" class="quick-action">
+                <i class="bi bi-person-plus-fill"></i>
+                <span>Manage Field Representatives</span>
+                <i class="bi bi-arrow-up-right ms-auto"></i>
+            </a>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <a href="{{ url_for('health.reports') }}" class="quick-action">
+                <i class="bi bi-clipboard-check-fill"></i>
+                <span>Review Health Reports</span>
+                <i class="bi bi-arrow-up-right ms-auto"></i>
+            </a>
+        </div>
+
+    </div>
+
+
+    <div class="admin-footer-note">
+        <span>LivestockGuard AI · Administration Panel</span>
+        <span>AI-assisted monitoring · Human review required for verification</span>
+    </div>
+
+</div>
+
+{% endblock %}

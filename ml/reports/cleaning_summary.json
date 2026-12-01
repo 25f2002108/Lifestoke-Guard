@@ -1,0 +1,19 @@
+{
+    "original_records": 250000,
+    "records_after_cleaning": 250000,
+    "duplicate_rows_removed": 0,
+    "missing_target_rows_removed": 0,
+    "remaining_missing_values": 0,
+    "number_of_disease_classes": 45,
+    "excluded_model_features": [
+        "Cattle_ID",
+        "Farm_ID",
+        "Date",
+        "Region",
+        "Country"
+    ],
+    "numerical_range_issues": {},
+    "vaccine_value_issues": {},
+    "dataset_is_synthetic": true,
+    "clinical_validation": false
+}

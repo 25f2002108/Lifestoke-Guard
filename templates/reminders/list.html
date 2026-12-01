@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reminders | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="main-container">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+        <div>
+            <h2 class="fw-bold">Care Reminders</h2>
+            <p class="text-muted">Manage important livestock care schedules.</p>
+        </div>
+
+        {% if current_user.role != "admin" %}
+        <a href="{{ url_for('reminders.add_reminder') }}"
+           class="btn btn-green">
+            + Add Reminder
+        </a>
+        {% endif %}
+
+    </div>
+
+    {% if reminders %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Animal</th>
+                        <th>Type</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        {% if current_user.role != "admin" %}
+                        <th>Action</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for reminder in reminders %}
+
+                    <tr>
+                        <td>
+                            <strong>{{ reminder.title }}</strong>
+                            {% if reminder.description %}
+                            <br>
+                            <small class="text-muted">{{ reminder.description }}</small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if reminder.animal %}
+                                {{ reminder.animal.tag_code }}
+                            {% else %}
+                                General
+                            {% endif %}
+                        </td>
+
+                        <td>{{ reminder.reminder_type|replace("_", " ")|title }}</td>
+
+                        <td>{{ reminder.due_date.strftime("%d %b %Y, %I:%M %p") }}</td>
+
+                        <td>
+                            {% if reminder.is_completed %}
+                                <span class="badge bg-success">Completed</span>
+                            {% elif reminder.due_date < now %}
+                                <span class="badge bg-danger">Overdue</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+
+                        {% if current_user.role != "admin" %}
+                        <td>
+                            {% if not reminder.is_completed %}
+                            <form method="POST"
+                                  action="{{ url_for('reminders.complete_reminder', reminder_id=reminder.id) }}">
+
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button class="btn btn-sm btn-outline-success"
+                                        type="submit">
+                                    Complete
+                                </button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted small">Done</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="card border-0 shadow-sm p-5 text-center">
+        <h5>No Reminders Yet</h5>
+        <p class="text-muted">Your scheduled care reminders will appear here.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

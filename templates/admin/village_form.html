@@ -1,0 +1,84 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Village | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm rounded-4">
+
+                <div class="card-body p-4">
+
+                    <a href="{{ url_for('admin.villages') }}"
+                       class="text-decoration-none">
+                        <i class="bi bi-arrow-left"></i> Back to Villages
+                    </a>
+
+                    <h3 class="fw-bold mt-4 mb-2">
+                        Edit Village
+                    </h3>
+
+                    <p class="text-muted mb-4">
+                        Update the village information.
+                    </p>
+
+                    <form method="POST">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label class="form-label">Village Name *</label>
+                            <input type="text"
+                                   name="name"
+                                   class="form-control"
+                                   value="{{ village.name }}"
+                                   maxlength="120"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">District *</label>
+                            <input type="text"
+                                   name="district"
+                                   class="form-control"
+                                   value="{{ village.district or '' }}"
+                                   maxlength="120"
+                                   required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">State *</label>
+                            <input type="text"
+                                   name="state"
+                                   class="form-control"
+                                   value="{{ village.state or 'Punjab' }}"
+                                   maxlength="120"
+                                   required>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Save Changes
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

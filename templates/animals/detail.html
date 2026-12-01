@@ -1,0 +1,963 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ animal.name or "Animal Profile" }} | LivestockGuard AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-wrapper {
+        max-width: 1150px;
+        margin: 15px auto 45px;
+        color: #26392e;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: #246743;
+        text-decoration: none;
+        font-weight: 650;
+        margin-bottom: 20px;
+    }
+
+    .back-link:hover {
+        color: #123d27;
+    }
+
+    /* ANIMAL HEADER */
+
+    .profile-hero {
+        background: linear-gradient(120deg, #174c37, #287451);
+        color: white;
+        padding: 30px;
+        border-radius: 18px;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-hero h2 {
+        font-weight: 800;
+        margin: 10px 0 5px;
+    }
+
+    .profile-hero p {
+        color: rgba(255,255,255,.8);
+        margin: 0;
+    }
+
+    .profile-tag {
+        display: inline-block;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 7px;
+        padding: 6px 11px;
+        font-size: 13px;
+        letter-spacing: .5px;
+    }
+
+    .profile-animal-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+        background: rgba(255,255,255,.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 38px;
+        flex-shrink: 0;
+    }
+
+    /* PROFILE CARDS */
+
+    .profile-card {
+        background: white;
+        border: 1px solid #e7ece8;
+        border-radius: 15px;
+        padding: 24px;
+        box-shadow: 0 3px 12px rgba(20,50,30,.04);
+        height: 100%;
+    }
+
+    .profile-heading {
+        font-size: 19px;
+        font-weight: 750;
+        color: #203b2d;
+        margin-bottom: 20px;
+    }
+
+    .detail-item {
+        padding: 13px 0;
+        border-bottom: 1px solid #edf0ed;
+    }
+
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        color: #78857c;
+        font-size: 12px;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        color: #293d30;
+        font-size: 15px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    /* QR CODE */
+
+    .qr-container {
+        text-align: center;
+    }
+
+    .qr-container img {
+        max-width: 190px;
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e7ece8;
+        border-radius: 12px;
+        background: white;
+    }
+
+    /* HEALTH OVERVIEW */
+
+    .health-overview {
+        background: #fff;
+        border: 1px solid #e5ece7;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(25,65,40,.045);
+    }
+
+    .health-overview-header {
+        padding: 22px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-bottom: 1px solid #edf1ed;
+    }
+
+    .health-overview-title {
+        color: #214b34;
+        font-size: 19px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .health-overview-subtitle {
+        color: #87938a;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .assessment-date {
+        color: #758279;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .health-overview-body {
+        padding: 24px;
+    }
+
+    /* RISK CARDS */
+
+    .health-risk-card {
+        border-radius: 15px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        border: 1px solid transparent;
+    }
+
+    .health-risk-card.low {
+        background: #eff8f1;
+        border-color: #d7ebdc;
+        color: #237447;
+    }
+
+    .health-risk-card.medium {
+        background: #fff8e9;
+        border-color: #f3e5bd;
+        color: #946400;
+    }
+
+    .health-risk-card.high {
+        background: #fff1ed;
+        border-color: #f4d8ce;
+        color: #b84430;
+    }
+
+    .health-risk-card.unknown {
+        background: #f3f5f3;
+        border-color: #e5eae6;
+        color: #65736a;
+    }
+
+    .health-risk-icon {
+        width: 55px;
+        height: 55px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: rgba(255,255,255,.8);
+        font-size: 25px;
+    }
+
+    .health-risk-label {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        opacity: .75;
+    }
+
+    .health-risk-value {
+        font-size: 23px;
+        font-weight: 850;
+        margin: 3px 0;
+    }
+
+    .health-risk-description {
+        font-size: 12px;
+        margin: 0;
+        opacity: .85;
+    }
+
+    /* REPORT INFORMATION */
+
+    .health-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .health-meta-item {
+        background: #fafcfb;
+        border: 1px solid #edf1ed;
+        border-radius: 11px;
+        padding: 14px;
+    }
+
+    .health-meta-label {
+        color: #87938a;
+        font-size: 10px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 6px;
+    }
+
+    .health-meta-value {
+        color: #294735;
+        font-size: 14px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    /* HEALTH ACTION BUTTONS */
+
+    .health-overview-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .health-overview-actions .btn {
+        border-radius: 9px;
+        padding: 10px 16px;
+        font-weight: 700;
+    }
+
+    .health-empty {
+        text-align: center;
+        padding: 38px 15px;
+    }
+
+    .health-empty-icon {
+        font-size: 43px;
+        color: #8db49a;
+    }
+
+    /* HEALTH MANAGEMENT */
+
+    .action-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 17px;
+        border: 1px solid #e7ece8;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #26392e;
+        transition: .2s;
+        height: 100%;
+    }
+
+    .action-card:hover {
+        border-color: #9bc8a9;
+        background: #f7faf7;
+        color: #174c37;
+        transform: translateY(-2px);
+    }
+
+    .action-icon {
+        width: 45px;
+        height: 45px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #e5f3e9;
+        color: #216b43;
+        font-size: 21px;
+    }
+
+    .action-title {
+        font-weight: 750;
+        margin-bottom: 3px;
+    }
+
+    .action-description {
+        font-size: 12px;
+        color: #77847b;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 768px) {
+        .profile-hero {
+            padding: 22px;
+        }
+
+        .profile-card {
+            padding: 18px;
+        }
+
+        .health-meta-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .health-overview-body {
+            padding: 16px;
+        }
+
+        .health-overview-header {
+            padding: 17px;
+        }
+    }
+
+    @media(max-width: 480px) {
+        .profile-animal-icon {
+            width: 55px;
+            height: 55px;
+            font-size: 28px;
+        }
+
+        .health-risk-card {
+            padding: 15px;
+            gap: 12px;
+        }
+
+        .health-risk-icon {
+            width: 45px;
+            height: 45px;
+            font-size: 21px;
+        }
+
+        .health-risk-value {
+            font-size: 19px;
+        }
+
+        .health-overview-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .health-overview-actions .btn {
+            width: 100%;
+        }
+    }
+
+    /* PRINT */
+
+    @media print {
+        .main-navbar,
+        .main-footer,
+        .back-link,
+        .action-section,
+        .no-print,
+        .flash-container {
+            display: none !important;
+        }
+
+        body {
+            background: white;
+        }
+
+        .profile-wrapper {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .profile-card,
+        .profile-hero,
+        .health-overview {
+            box-shadow: none;
+            break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+{% set reports = animal.health_reports|sort(attribute='created_at', reverse=true) %}
+{% set latest_report = reports[0] if reports else none %}
+{% set risk = (latest_report.ai_risk_level or '')|lower if latest_report else '' %}
+
+<div class="profile-wrapper">
+
+    <!-- BACK BUTTON -->
+
+    <a href="{{ url_for('animals.list_animals') }}" class="back-link">
+        <i class="bi bi-arrow-left me-2"></i>
+        Back to My Animals
+    </a>
+
+
+    <!-- ANIMAL HEADER -->
+
+    <section class="profile-hero">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-md-8">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="profile-animal-icon">
+                        {% if animal.species == 'buffalo' %}
+                            <i class="bi bi-water"></i>
+                        {% else %}
+                            <i class="bi bi-cow"></i>
+                        {% endif %}
+                    </div>
+
+                    <div>
+
+                        <span class="profile-tag">
+                            <i class="bi bi-upc-scan me-1"></i>
+                            {{ animal.tag_code }}
+                        </span>
+
+                        <h2>{{ animal.name or "Unnamed Animal" }}</h2>
+
+                        <p>
+                            {{ animal.species|title }}
+                            {% if animal.breed %}
+                                · {{ animal.breed }}
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex flex-wrap gap-2">
+
+                    <span class="profile-tag">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        Registered
+                        {{ animal.created_at.strftime('%d %b %Y') if animal.created_at else 'Date unavailable' }}
+                    </span>
+
+                    <span class="profile-tag">
+                        <i class="bi bi-check-circle me-1"></i>
+                        {{ 'Active' if animal.is_active else 'Inactive' }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4 text-md-end">
+
+                <button class="btn btn-light px-4 no-print"
+                        onclick="window.print()">
+                    <i class="bi bi-printer me-2"></i>
+                    Print Profile
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ANIMAL DETAILS AND QR CODE -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-8">
+
+            <div class="profile-card">
+
+                <h4 class="profile-heading">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Animal Information
+                </h4>
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <div class="detail-item">
+                            <div class="detail-label">Animal Name</div>
+                            <div class="detail-value">
+                                {{ animal.name or "Unnamed Animal" }}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Species</div>
+                            <div class="detail-value">
+                                {{ animal.species|title }}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Breed</div>
+                            <div class="detail-value">
+                                {{ animal.breed or "Not specified" }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="detail-item">
+                            <div class="detail-label">Sex</div>
+                            <div class="detail-value">
+                                {{ animal.sex|title if animal.sex else "Unknown" }}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Date of Birth</div>
+                            <div class="detail-value">
+                                {{ animal.date_of_birth.strftime('%d %b %Y') if animal.date_of_birth else "Not specified" }}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Lactation Status</div>
+                            <div class="detail-value">
+                                {{ "Lactating" if animal.is_lactating else "Not lactating / Not applicable" }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Additional Notes</div>
+                    <div class="detail-value">
+                        {{ animal.notes or "No additional notes" }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- QR CODE -->
+
+        <div class="col-lg-4">
+
+            <div class="profile-card qr-container">
+
+                <h4 class="profile-heading">
+                    <i class="bi bi-qr-code me-2"></i>
+                    Animal Identification
+                </h4>
+
+                <img src="data:image/png;base64,{{ qr_code }}"
+                     alt="Animal QR Code">
+
+                <h6 class="fw-bold mt-3">
+                    {{ animal.tag_code }}
+                </h6>
+
+                <p class="text-muted small mb-0">
+                    Scan this code to identify the animal.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- LATEST HEALTH ASSESSMENT -->
+
+    <div class="health-overview mb-4">
+
+        <div class="health-overview-header">
+
+            <div>
+
+                <h4 class="health-overview-title">
+                    <i class="bi bi-heart-pulse-fill me-2"></i>
+                    Latest Health Assessment
+                </h4>
+
+                <div class="health-overview-subtitle">
+                    AI-powered health risk overview
+                </div>
+
+            </div>
+
+            {% if latest_report and latest_report.created_at %}
+
+                <span class="assessment-date">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    {{ latest_report.created_at.strftime('%d %b %Y') }}
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="health-overview-body">
+
+            {% if latest_report %}
+
+                <!-- LOW RISK -->
+
+                {% if risk == 'low' %}
+
+                    <div class="health-risk-card low">
+
+                        <div class="health-risk-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="health-risk-label">
+                                Predicted Health Risk
+                            </div>
+
+                            <div class="health-risk-value">
+                                Low Risk
+                            </div>
+
+                            <p class="health-risk-description">
+                                No elevated risk was identified by this assessment.
+                                Continue regular health monitoring.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                <!-- MEDIUM RISK -->
+
+                {% elif risk == 'medium' %}
+
+                    <div class="health-risk-card medium">
+
+                        <div class="health-risk-icon">
+                            <i class="bi bi-eye-fill"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="health-risk-label">
+                                Predicted Health Risk
+                            </div>
+
+                            <div class="health-risk-value">
+                                Moderate Risk
+                            </div>
+
+                            <p class="health-risk-description">
+                                Some reported indicators require closer observation.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                <!-- HIGH RISK -->
+
+                {% elif risk == 'high' %}
+
+                    <div class="health-risk-card high">
+
+                        <div class="health-risk-icon">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="health-risk-label">
+                                Predicted Health Risk
+                            </div>
+
+                            <div class="health-risk-value">
+                                High Risk
+                            </div>
+
+                            <p class="health-risk-description">
+                                Reported indicators require prompt veterinary attention.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                <!-- UNKNOWN RISK -->
+
+                {% else %}
+
+                    <div class="health-risk-card unknown">
+
+                        <div class="health-risk-icon">
+                            <i class="bi bi-question-circle"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="health-risk-label">
+                                Predicted Health Risk
+                            </div>
+
+                            <div class="health-risk-value">
+                                Unavailable
+                            </div>
+
+                            <p class="health-risk-description">
+                                A risk classification is not available for this report.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- REPORT SUMMARY -->
+
+                <div class="health-meta-grid">
+
+                    <div class="health-meta-item">
+
+                        <div class="health-meta-label">
+                            <i class="bi bi-clipboard2 me-1"></i>
+                            Report Type
+                        </div>
+
+                        <div class="health-meta-value">
+                            {{ latest_report.report_type|title }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="health-meta-item">
+
+                        <div class="health-meta-label">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Verification
+                        </div>
+
+                        <div class="health-meta-value">
+                            {{ latest_report.verification_status|replace('_', ' ')|title if latest_report.verification_status else 'Pending' }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="health-meta-item">
+
+                        <div class="health-meta-label">
+                            <i class="bi bi-clock me-1"></i>
+                            Last Assessment
+                        </div>
+
+                        <div class="health-meta-value">
+                            {{ latest_report.created_at.strftime('%d %b %Y') if latest_report.created_at else 'Not available' }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ASSESSMENT ACTIONS -->
+
+                <div class="health-overview-actions">
+
+                    <a href="{{ url_for('health.report_detail', report_id=latest_report.id) }}"
+                       class="btn btn-success">
+
+                        <i class="bi bi-file-earmark-medical me-2"></i>
+                        View Full Health Report
+                        <i class="bi bi-arrow-right ms-1"></i>
+
+                    </a>
+
+
+                    <a href="{{ url_for('health.add_report', animal_id=animal.id) }}"
+                       class="btn btn-outline-success">
+
+                        <i class="bi bi-plus-circle me-1"></i>
+                        New Assessment
+
+                    </a>
+
+                </div>
+
+                <div class="text-muted mt-3" style="font-size:11px;">
+                    <i class="bi bi-info-circle me-1"></i>
+                    AI-generated risk estimates are not confirmed veterinary diagnoses.
+                </div>
+
+
+            {% else %}
+
+                <!-- NO REPORT AVAILABLE -->
+
+                <div class="health-empty">
+
+                    <div class="health-empty-icon">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                    </div>
+
+                    <h5 class="fw-bold mt-3">
+                        No Health Assessment Yet
+                    </h5>
+
+                    <p class="text-muted small">
+                        Submit a health report to start monitoring this animal.
+                    </p>
+
+                    <a href="{{ url_for('health.add_report', animal_id=animal.id) }}"
+                       class="btn btn-success mt-2">
+
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Submit First Health Report
+
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- HEALTH MANAGEMENT -->
+
+    <div class="action-section">
+
+        <h4 class="profile-heading">
+            <i class="bi bi-lightning-charge me-2"></i>
+            Health Management
+        </h4>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <a href="{{ url_for('health.add_report', animal_id=animal.id) }}"
+                   class="action-card">
+
+                    <div class="action-icon">
+                        <i class="bi bi-plus-circle"></i>
+                    </div>
+
+                    <div>
+
+                        <div class="action-title">
+                            Submit Health Report
+                        </div>
+
+                        <div class="action-description">
+                            Record symptoms and new health observations.
+                        </div>
+
+                    </div>
+
+                    <i class="bi bi-arrow-right ms-auto"></i>
+
+                </a>
+
+            </div>
+
+
+            <div class="col-md-6">
+
+                <a href="{{ url_for('health.animal_reports', animal_id=animal.id) }}"
+                   class="action-card">
+
+                    <div class="action-icon">
+                        <i class="bi bi-journal-medical"></i>
+                    </div>
+
+                    <div>
+
+                        <div class="action-title">
+                            Health History
+                        </div>
+
+                        <div class="action-description">
+                            Review previous reports and assessments.
+                        </div>
+
+                    </div>
+
+                    <i class="bi bi-arrow-right ms-auto"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

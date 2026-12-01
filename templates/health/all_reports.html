@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block title %}All Health Reports | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold">All Health Reports</h2>
+
+    <p class="text-muted">
+        {% if current_user.role == "admin" %}
+            Monitor health reports submitted across all registered animals.
+        {% else %}
+            View health reports for your registered animals.
+        {% endif %}
+    </p>
+
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body">
+
+            {% if reports %}
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Animal</th>
+                            <th>Report Type</th>
+                            <th>AI Risk</th>
+                            <th>Verification</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+
+                            <td>
+                                <strong>{{ report.animal.tag_code }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    {{ report.animal.species|capitalize }}
+                                </small>
+                            </td>
+
+                            <td>{{ report.report_type|capitalize }}</td>
+
+                            <td>
+                                {% if report.ai_risk_level == "High" %}
+                                    <span class="badge bg-danger">High</span>
+                                {% elif report.ai_risk_level == "Medium" %}
+                                    <span class="badge bg-warning text-dark">Medium</span>
+                                {% elif report.ai_risk_level == "Low" %}
+                                    <span class="badge bg-info text-dark">Low</span>
+                                {% elif report.ai_risk_level == "Healthy" %}
+                                    <span class="badge bg-success">Healthy</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Not assessed</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ report.verification_status|capitalize }}
+                            </td>
+
+                            <td>
+                                {{ report.created_at.strftime("%d %b %Y") }}
+                            </td>
+
+                            <td>
+                                <a href="{{ url_for('health.report_detail', report_id=report.id) }}"
+                                   class="btn btn-sm btn-outline-success">
+                                    View
+                                </a>
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-5">
+                <h5>No Health Reports Found</h5>
+                <p class="text-muted">
+                    Submitted health reports will appear here.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

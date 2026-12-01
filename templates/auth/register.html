@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="auth-card">
+
+    <h3 class="text-center mb-2">Create Owner Account</h3>
+
+    <p class="text-center text-muted mb-4">
+        Join LivestockGuard AI
+    </p>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name"
+                   class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email *</label>
+            <input type="email" name="email"
+                   class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Phone</label>
+            <input type="tel" name="phone"
+                   class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Your Village *</label>
+
+            <select name="village_id" class="form-select" required>
+                <option value="">Select your village</option>
+
+                {% for village in villages %}
+                    <option value="{{ village.id }}">
+                        {{ village.name }}
+                        {% if village.district %}
+                            - {{ village.district }}
+                        {% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+
+            {% if not villages %}
+                <small class="text-danger">
+                    No villages are available yet. Please contact the administrator.
+                </small>
+            {% else %}
+                <small class="text-muted">
+                    Select the village where your livestock is located.
+                </small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Password *</label>
+            <input type="password" name="password"
+                   class="form-control" minlength="8" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Confirm Password *</label>
+            <input type="password" name="confirm_password"
+                   class="form-control" minlength="8" required>
+        </div>
+
+        <button class="btn btn-green w-100"
+                {% if not villages %}disabled{% endif %}>
+            Register
+        </button>
+
+    </form>
+
+    <p class="text-center mt-3">
+        Already registered?
+        <a href="{{ url_for('auth.login') }}">Login</a>
+    </p>
+
+</div>
+
+{% endblock %}

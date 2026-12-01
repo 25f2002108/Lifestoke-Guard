@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}Health History | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container py-4" style="max-width: 1000px;">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Health History</h3>
+            <p class="text-muted mb-0">
+                Previous health records of {{ animal.name or "this animal" }}
+            </p>
+        </div>
+
+        <a href="{{ url_for('animals.animal_detail', animal_id=animal.id) }}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <!-- Animal Information -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <h5 class="fw-bold mb-1">
+                        {{ animal.name or "Unnamed Animal" }}
+                    </h5>
+                    <div class="text-muted small">
+                        {{ animal.species|title }}
+                        {% if animal.breed %} · {{ animal.breed }}{% endif %}
+                    </div>
+                    <div class="text-muted small mt-1">
+                        Tag ID: {{ animal.tag_code }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 text-md-end">
+                    <span class="badge bg-light text-dark border p-2">
+                        {{ reports|length }} Health Records
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Previous Reports -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Previous Reports</h5>
+        <span class="text-muted small">Latest first</span>
+    </div>
+
+    {% if reports %}
+
+        {% for report in reports %}
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body p-4">
+
+                <!-- Date and Type -->
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <h6 class="fw-bold mb-1">
+                            {{ report.report_type|title }} Health Report
+                        </h6>
+                        <small class="text-muted">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            {{ report.created_at.strftime('%d %b %Y, %I:%M %p') if report.created_at else 'Date unavailable' }}
+                        </small>
+                    </div>
+
+                    {% if report.report_type == 'illness' %}
+                        <span class="badge bg-danger-subtle text-danger">Illness</span>
+                    {% else %}
+                        <span class="badge bg-success-subtle text-success">Routine</span>
+                    {% endif %}
+                </div>
+
+                <hr class="my-3">
+
+                <!-- Health Information -->
+                <div class="row g-3 mb-3">
+
+                    <div class="col-6 col-md-3">
+                        <small class="text-muted">Temperature</small>
+                        <div class="fw-semibold">
+                            {{ report.temperature_c ~ ' °C' if report.temperature_c is not none else 'Not recorded' }}
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <small class="text-muted">Appetite</small>
+                        <div class="fw-semibold">
+                            {{ report.appetite or 'Not recorded' }}
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <small class="text-muted">Activity</small>
+                        <div class="fw-semibold">
+                            {{ report.activity_level or 'Not recorded' }}
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <small class="text-muted">Water Intake</small>
+                        <div class="fw-semibold">
+                            {{ report.water_intake or 'Not recorded' }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Risk Assessment -->
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Health Risk Assessment</small>
+
+                    {% set risk = (report.ai_risk_level or '')|lower %}
+
+                    {% if risk == 'high' %}
+                        <span class="badge bg-danger">High Risk</span>
+                    {% elif risk == 'medium' %}
+                        <span class="badge bg-warning text-dark">Medium Risk</span>
+                    {% elif risk == 'low' %}
+                        <span class="badge bg-success">Low Risk</span>
+                    {% elif risk == 'healthy' %}
+                        <span class="badge bg-primary">Healthy</span>
+                    {% else %}
+                        <span class="badge bg-secondary">
+                            {{ report.ai_risk_level or 'Not assessed' }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Symptoms -->
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Reported Symptoms</small>
+                    <p class="mb-0">
+                        {{ report.symptoms or 'No additional symptom description recorded.' }}
+                    </p>
+                </div>
+
+                <!-- Health Recommendations -->
+                {% if report.ai_suggestions_display %}
+
+                <div class="mb-3">
+
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-lightbulb text-warning fs-5"></i>
+                        <strong>Health Recommendations</strong>
+                    </div>
+
+                    <div class="row g-2">
+
+                        {% for item in report.ai_suggestions_display %}
+
+                        <div class="col-12">
+                            <div class="border rounded-3 p-3">
+
+                                <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+
+                                    <div class="fw-semibold">
+                                        {{ item.get('condition', 'Possible health concern') }}
+                                    </div>
+
+                                    {% set urgency = item.get('urgency', 'moderate')|lower %}
+
+                                    {% if urgency == 'high' %}
+                                        <span class="badge bg-danger">
+                                            High Priority
+                                        </span>
+                                    {% elif urgency == 'moderate' %}
+                                        <span class="badge bg-warning text-dark">
+                                            Moderate Priority
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success">
+                                            Low Priority
+                                        </span>
+                                    {% endif %}
+
+                                </div>
+
+                                <p class="text-muted small mt-2 mb-0">
+                                    {{ item.get('reason', 'No additional information available.') }}
+                                </p>
+
+                            </div>
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <small class="text-muted d-block mt-2">
+                        These are possible health concerns based on reported symptoms,
+                        not confirmed veterinary diagnoses.
+                    </small>
+
+                </div>
+
+                {% elif report.ai_suggestions %}
+
+                    <div class="mb-3">
+                        <strong>Health Recommendations</strong>
+                        <p class="text-muted small mb-0">
+                            Recommendations could not be displayed in the expected format.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+                <!-- Additional Notes -->
+                {% if report.notes %}
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Additional Notes</small>
+                    <p class="mb-0">{{ report.notes }}</p>
+                </div>
+                {% endif %}
+
+                <hr class="my-3">
+
+                <!-- Verification Status -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                    <small class="text-muted">Verification Status</small>
+
+                    {% if report.verification_status == 'verified' %}
+                        <span class="badge bg-success">Verified</span>
+                    {% elif report.verification_status == 'rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pending Review</span>
+                    {% endif %}
+
+                </div>
+
+                <!-- Health Issue Resolution -->
+                {% if report.report_type == 'illness' %}
+
+                    <div class="border rounded-3 p-3">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                            <div>
+                                <small class="text-muted d-block mb-1">
+                                    Current Issue Status
+                                </small>
+
+                                {% if report.resolution_status == 'resolved' %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Resolved
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-exclamation-circle me-1"></i>
+                                        Active
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if report.resolution_status != 'resolved' %}
+
+                                <form method="POST"
+                                      action="{{ url_for('health.resolve_report', report_id=report.id) }}"
+                                      onsubmit="return confirm('Are you sure this health issue has been resolved?');">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Mark as Resolved
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% if report.resolved_at %}
+                            <small class="text-muted d-block mt-2">
+                                <i class="bi bi-calendar-check me-1"></i>
+                                Resolved on
+                                {{ report.resolved_at.strftime('%d %b %Y, %I:%M %p') }}
+                                (Owner reported)
+                            </small>
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-journal-medical fs-1 text-muted"></i>
+                <h5 class="mt-3 fw-bold">No Previous Health Records</h5>
+                <p class="text-muted mb-0">
+                    Health reports will appear here when submitted.
+                </p>
+            </div>
+        </div>
+
+    {% endif %}
+
+    <div class="text-muted small mt-3">
+        <i class="bi bi-info-circle me-1"></i>
+        AI health assessments are preliminary screening suggestions,
+        not veterinary diagnoses. Resolution status is reported by the owner.
+    </div>
+
+</div>
+
+{% endblock %}

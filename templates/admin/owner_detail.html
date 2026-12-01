@@ -1,0 +1,149 @@
+
+{% extends "base.html" %}
+
+{% block title %}Owner Details | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <a href="{{ url_for('admin.owners') }}" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> Back to Owners
+    </a>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center"
+                         style="width:65px;height:65px;font-size:28px;">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="fw-bold mb-1">{{ owner.name }}</h3>
+                        <div class="text-muted">{{ owner.email }}</div>
+                        <small class="text-muted">Owner ID: {{ owner.id }}</small>
+                    </div>
+                </div>
+
+                {% if owner.is_active %}
+                    <span class="badge bg-success fs-6">Active Account</span>
+                {% else %}
+                    <span class="badge bg-danger fs-6">Inactive Account</span>
+                {% endif %}
+
+            </div>
+
+            <hr>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <small class="text-muted">Phone</small>
+                    <div class="fw-semibold">{{ owner.phone or 'Not provided' }}</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Village</small>
+                    <div class="fw-semibold">{{ owner.village.name if owner.village else 'Not assigned' }}</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Registration Date</small>
+                    <div class="fw-semibold">
+                        {{ owner.created_at.strftime('%d %B %Y') if owner.created_at else '-' }}
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <form method="POST"
+                      action="{{ url_for('admin.toggle_owner_status', owner_id=owner.id) }}"
+                      onsubmit="return confirm('Change this owner account status?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn {{ 'btn-danger' if owner.is_active else 'btn-success' }}">
+                        <i class="bi bi-person-gear"></i>
+                        {{ 'Deactivate Account' if owner.is_active else 'Activate Account' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">Registered Animals</div>
+                    <h2 class="fw-bold text-success">{{ animals|length }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">Health Reports</div>
+                    <h2 class="fw-bold text-primary">{{ total_reports }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Owner's Registered Animals</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Animal</th>
+                        <th>Tag ID</th>
+                        <th>Species</th>
+                        <th>Village</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for animal in animals %}
+                    <tr>
+                        <td class="fw-semibold">{{ animal.name or 'Unnamed Animal' }}</td>
+                        <td>{{ animal.tag_code }}</td>
+                        <td>{{ animal.species|title }}</td>
+                        <td>{{ animal.village.name if animal.village else 'Not assigned' }}</td>
+                        <td>
+                            {% if animal.is_active %}
+                                <span class="badge bg-success-subtle text-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('animals.animal_detail', animal_id=animal.id) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                View Animal
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            This owner has not registered any animals yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

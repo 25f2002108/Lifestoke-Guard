@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Register Animal | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="auth-card">
+
+    <h3 class="text-center mb-2">Register Animal</h3>
+
+    <p class="text-center text-muted mb-4">
+        Add your cattle or buffalo.
+    </p>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+            <label class="form-label">Animal Name</label>
+            <input type="text" name="name"
+                   class="form-control"
+                   placeholder="Example: Gauri">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Species *</label>
+
+            <select name="species" class="form-select" required>
+                <option value="">Select species</option>
+                <option value="cattle">Cattle</option>
+                <option value="buffalo">Buffalo</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Breed</label>
+
+            <input type="text" name="breed"
+                   class="form-control"
+                   placeholder="Example: Sahiwal">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Sex *</label>
+
+            <select name="sex" class="form-select" required>
+                <option value="">Select sex</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="unknown">Unknown</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Date of Birth</label>
+
+            <input type="date" name="date_of_birth"
+                   class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Additional Notes</label>
+
+            <textarea name="notes" class="form-control"
+                      rows="3"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-green w-100">
+            Register Animal
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

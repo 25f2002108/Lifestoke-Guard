@@ -1,0 +1,376 @@
+
+{% extends "base.html" %}
+
+{% block title %}LivestockGuard AI | Smarter Livestock Health{% endblock %}
+
+{% block content %}
+
+<style>
+    .hero {
+        min-height: 570px;
+        display: flex;
+        align-items: center;
+        color: white;
+        background:
+            linear-gradient(90deg, rgba(8,35,23,.92), rgba(8,35,23,.55)),
+            url("https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1800&q=85");
+        background-size: cover;
+        background-position: center;
+        border-radius: 0 0 24px 24px;
+    }
+
+    .hero-content {
+        max-width: 720px;
+        padding: 75px 20px;
+    }
+
+    .hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4.3rem);
+        font-weight: 800;
+        line-height: 1.12;
+    }
+
+    .hero p {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: #e2eee6;
+    }
+
+    .section-space {
+        padding: 75px 0;
+    }
+
+    .feature-card {
+        border: none;
+        border-radius: 16px;
+        padding: 27px;
+        height: 100%;
+        background: white;
+        box-shadow: 0 5px 22px rgba(0,0,0,.06);
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 28px rgba(0,0,0,.10);
+    }
+
+    .feature-icon {
+        font-size: 32px;
+        margin-bottom: 17px;
+    }
+
+    .mission-section {
+        background: #edf5ef;
+        border-radius: 22px;
+        padding: 55px 35px;
+    }
+
+    .cta-section {
+        background: #123c29;
+        color: white;
+        border-radius: 22px;
+        padding: 60px 25px;
+        text-align: center;
+    }
+
+    .site-footer {
+        background: #102b20;
+        color: #d8e5dc;
+        padding: 28px 0;
+    }
+
+    .section-subtitle {
+        max-width: 650px;
+        margin: 0 auto;
+        color: #6c757d;
+    }
+</style>
+
+
+<!-- HERO SECTION -->
+
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+
+            <span class="badge bg-success mb-3 p-2">
+                AI-POWERED LIVESTOCK HEALTH PLATFORM
+            </span>
+
+            <h1>
+                Healthier Livestock.<br>
+                Stronger Villages.<br>
+                Smarter Farming.
+            </h1>
+
+            <p class="mt-4 mb-4">
+                Empowering livestock owners with intelligent animal
+                health monitoring, early risk identification and
+                village-level outbreak surveillance.
+            </p>
+
+            <div class="d-flex gap-3 flex-wrap">
+
+                <a href="{{ url_for('auth.register') }}"
+                   class="btn btn-success btn-lg px-4">
+                    Get Started
+                </a>
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="btn btn-outline-light btn-lg px-4">
+                    Login
+                </a>
+
+            </div>
+
+            <p class="small mt-3">
+                Technology for healthier animals and more resilient communities.
+            </p>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- INTRODUCTION -->
+
+<section class="section-space">
+    <div class="container text-center">
+
+        <h2 class="fw-bold mb-3">Protecting Livestock Through Intelligence</h2>
+
+        <p class="section-subtitle">
+            LivestockGuard AI brings animal health records, AI-assisted
+            risk assessment and community-level health monitoring
+            together in one platform.
+        </p>
+
+    </div>
+</section>
+
+
+<!-- FEATURES -->
+
+<section class="pb-5">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">What LivestockGuard AI Offers</h2>
+            <p class="text-muted">
+                Everything needed to monitor and manage livestock health.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">🐄</div>
+                    <h5 class="fw-bold">Animal Health Monitoring</h5>
+                    <p class="text-muted">
+                        Maintain individual animal profiles, identification
+                        records and complete health histories.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h5 class="fw-bold">AI-Assisted Risk Assessment</h5>
+                    <p class="text-muted">
+                        Analyze reported symptoms and health indicators
+                        to identify potential health risks.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h5 class="fw-bold">Village Outbreak Surveillance</h5>
+                    <p class="text-muted">
+                        Identify unusual illness patterns across villages
+                        using health reports submitted through the platform.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h5 class="fw-bold">QR-Based Identification</h5>
+                    <p class="text-muted">
+                        Give every registered animal a unique identification
+                        code for easier record access.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <h5 class="fw-bold">Reports & Reminders</h5>
+                    <p class="text-muted">
+                        Keep track of health reports, important alerts
+                        and animal care reminders.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h5 class="fw-bold">Herd Health Insights</h5>
+                    <p class="text-muted">
+                        Understand health trends and make informed
+                        livestock management decisions.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- MISSION -->
+
+<section class="section-space">
+    <div class="container">
+
+        <div class="mission-section">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-7">
+                    <span class="text-success fw-bold">
+                        OUR MISSION
+                    </span>
+
+                    <h2 class="fw-bold mt-2">
+                        Bringing smarter healthcare to every herd.
+                    </h2>
+
+                    <p class="text-muted mt-3">
+                        Livestock plays an important role in rural
+                        livelihoods. Our goal is to make animal health
+                        information more accessible, encourage early
+                        attention to illness and help communities identify
+                        potential disease patterns.
+                    </p>
+                </div>
+
+                <div class="col-lg-5 text-center">
+                    <div style="font-size:110px;">🌱🐄</div>
+                    <h5 class="fw-bold">Technology with a purpose</h5>
+                    <p class="text-muted">
+                        Supporting livestock owners through data and technology.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- HOW IT WORKS -->
+
+<section class="pb-5">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How It Works</h2>
+            <p class="text-muted">
+                Simple steps towards better livestock monitoring.
+            </p>
+        </div>
+
+        <div class="row g-4 text-center">
+
+            <div class="col-md-4">
+                <h1 class="text-success">01</h1>
+                <h5 class="fw-bold">Register Animals</h5>
+                <p class="text-muted">
+                    Create animal profiles with unique identification details.
+                </p>
+            </div>
+
+            <div class="col-md-4">
+                <h1 class="text-success">02</h1>
+                <h5 class="fw-bold">Record Health</h5>
+                <p class="text-muted">
+                    Submit routine health updates or report signs of illness.
+                </p>
+            </div>
+
+            <div class="col-md-4">
+                <h1 class="text-success">03</h1>
+                <h5 class="fw-bold">Monitor & Respond</h5>
+                <p class="text-muted">
+                    Review AI-assisted risk assessments and monitor
+                    potential village-level health patterns.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- CALL TO ACTION -->
+
+<section class="pb-5">
+    <div class="container">
+
+        <div class="cta-section">
+
+            <h2 class="fw-bold">
+                Be a Part of Smarter Livestock Care
+            </h2>
+
+            <p class="mt-3 mb-4">
+                Join LivestockGuard AI and take a smarter approach
+                to monitoring animal health.
+            </p>
+
+            <a href="{{ url_for('auth.register') }}"
+               class="btn btn-light btn-lg px-4">
+                Create Your Account
+            </a>
+
+            <p class="mt-3 mb-0">
+                Already registered?
+                <a href="{{ url_for('auth.login') }}"
+                   class="text-white fw-bold">
+                    Login here
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- FOOTER -->
+
+<footer class="site-footer">
+    <div class="container text-center">
+
+        <h5 class="fw-bold">LivestockGuard AI</h5>
+
+        <p class="small mb-2">
+            Healthier Livestock. Stronger Villages. Smarter Farming.
+        </p>
+
+        <p class="small mb-0">
+            © 2026 LivestockGuard AI. All rights reserved.
+        </p>
+
+    </div>
+</footer>
+
+{% endblock %}

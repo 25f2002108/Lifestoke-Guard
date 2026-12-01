@@ -1,0 +1,160 @@
+
+{% extends "base.html" %}
+
+{% block title %}Field Representatives | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2>Field Representatives</h2>
+            <p class="text-muted">
+                Manage your field team and their accounts.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a href="{{ url_for('field_reps.assign_visit') }}"
+               class="btn btn-outline-primary">
+                Assign Visit
+            </a>
+
+            <a href="{{ url_for('field_reps.add_representative') }}"
+               class="btn btn-primary">
+                + Add Representative
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            {% if representatives %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for rep in representatives %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ rep.name }}</strong>
+                            </td>
+
+                            <td>{{ rep.email }}</td>
+
+                            <td>
+                                {{ rep.phone or "Not provided" }}
+                            </td>
+
+                            <td>
+
+                                {% if rep.is_active %}
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ rep.created_at.strftime('%d %b %Y') if rep.created_at else '-' }}
+                            </td>
+
+                            <td>
+
+                                <form method="POST"
+                                      action="{{ url_for('field_reps.toggle_status', user_id=rep.id) }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    {% if rep.is_active %}
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Deactivate this representative?')">
+
+                                            Deactivate
+
+                                        </button>
+
+                                    {% else %}
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-success">
+
+                                            Activate
+
+                                        </button>
+
+                                    {% endif %}
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-5">
+
+                <h5>No representatives added yet</h5>
+
+                <p class="text-muted">
+                    Add your first field representative.
+                </p>
+
+                <a href="{{ url_for('field_reps.add_representative') }}"
+                   class="btn btn-primary">
+
+                    Add Representative
+
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

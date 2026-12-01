@@ -1,0 +1,304 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_admin %}Animal Registry{% else %}My Animals{% endif %} | LivestockGuard AI
+{% endblock %}
+
+{% block content %}
+
+<div class="main-container py-4">
+
+    {% if is_admin %}
+
+    <!-- ADMIN ANIMAL REGISTRY -->
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Animal Registry</h2>
+            <p class="text-muted mb-0">Monitor and manage livestock registered across the platform.</p>
+        </div>
+        <span class="badge bg-dark px-3 py-2">Administrator</span>
+    </div>
+
+    {% set stats = namespace(cattle=0, buffalo=0, active=0, inactive=0) %}
+
+    {% for animal in animals %}
+        {% if animal.species == "cattle" %}
+            {% set stats.cattle = stats.cattle + 1 %}
+        {% elif animal.species == "buffalo" %}
+            {% set stats.buffalo = stats.buffalo + 1 %}
+        {% endif %}
+
+        {% if animal.is_active %}
+            {% set stats.active = stats.active + 1 %}
+        {% else %}
+            {% set stats.inactive = stats.inactive + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <!-- STATISTICS -->
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <p class="text-muted mb-1">Total Animals</p>
+                <h3 class="fw-bold mb-0">{{ animals|length }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <p class="text-muted mb-1">Cattle</p>
+                <h3 class="fw-bold mb-0">{{ stats.cattle }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <p class="text-muted mb-1">Buffaloes</p>
+                <h3 class="fw-bold mb-0">{{ stats.buffalo }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <p class="text-muted mb-1">Inactive Records</p>
+                <h3 class="fw-bold mb-0">{{ stats.inactive }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANIMAL DIRECTORY -->
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1">Registered Livestock</h5>
+                    <small class="text-muted">Search and manage all platform animal records.</small>
+                </div>
+                <span class="badge bg-success">{{ stats.active }} Active</span>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3 mb-4">
+                <div class="col-lg-6">
+                    <input type="text" id="animalSearch" class="form-control"
+                           placeholder="Search tag, animal, owner or village...">
+                </div>
+
+                <div class="col-lg-3">
+                    <select id="speciesFilter" class="form-select">
+                        <option value="">All Species</option>
+                        <option value="cattle">Cattle</option>
+                        <option value="buffalo">Buffalo</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3">
+                    <select id="statusFilter" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+
+            {% if animals %}
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Animal</th>
+                            <th>Tag ID</th>
+                            <th>Species</th>
+                            <th>Breed</th>
+                            <th>Owner</th>
+                            <th>Village</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for animal in animals %}
+
+                        <tr class="animal-row"
+                            data-species="{{ animal.species|lower }}"
+                            data-status="{{ 'active' if animal.is_active else 'inactive' }}"
+                            data-search="{{ (
+                                (animal.name or '') ~ ' ' ~
+                                animal.tag_code ~ ' ' ~
+                                animal.species ~ ' ' ~
+                                (animal.breed or '') ~ ' ' ~
+                                (animal.owner.name if animal.owner else '') ~ ' ' ~
+                                (animal.owner.email if animal.owner else '') ~ ' ' ~
+                                (animal.village.name if animal.village else '')
+                            )|lower }}">
+
+                            <td class="fw-semibold">{{ animal.name or "Unnamed Animal" }}</td>
+                            <td><code>{{ animal.tag_code }}</code></td>
+                            <td>{{ animal.species|title }}</td>
+                            <td>{{ animal.breed or "—" }}</td>
+
+                            <td>
+                                {% if animal.owner %}
+                                    <div class="fw-semibold">{{ animal.owner.name }}</div>
+                                    <small class="text-muted">{{ animal.owner.email }}</small>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>{{ animal.village.name if animal.village else "Not assigned" }}</td>
+
+                            <td>
+                                {% if animal.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="d-flex gap-2 flex-wrap">
+
+                                    <a href="{{ url_for('animals.animal_detail', animal_id=animal.id) }}"
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{{ url_for('admin.toggle_animal_status', animal_id=animal.id) }}"
+                                          onsubmit="return confirm('Are you sure you want to change this animal status?');">
+
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                        {% if animal.is_active %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-pause-circle"></i> Deactivate
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-check-circle"></i> Activate
+                                            </button>
+                                        {% endif %}
+
+                                    </form>
+                                </div>
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="noAnimalResults" class="text-center py-4 d-none">
+                <i class="bi bi-search fs-1 text-muted"></i>
+                <h5 class="mt-2">No matching animals</h5>
+                <p class="text-muted">Try changing your search or filters.</p>
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted"></i>
+                <h5 class="mt-3">No Animal Records Yet</h5>
+                <p class="text-muted">Animals registered by owners will appear here.</p>
+            </div>
+
+            {% endif %}
+        </div>
+    </div>
+
+    {% else %}
+
+    <!-- OWNER ANIMAL PAGE -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>My Animals</h2>
+            <p class="text-muted">Manage your registered livestock.</p>
+        </div>
+
+        <a href="{{ url_for('animals.add_animal') }}" class="btn btn-green">
+            + Register Animal
+        </a>
+    </div>
+
+    {% if animals %}
+    <div class="row g-4">
+        {% for animal in animals %}
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm h-100">
+                <h5>{{ animal.name or "Unnamed Animal" }}</h5>
+                <p class="text-muted mb-1">{{ animal.tag_code }}</p>
+                <hr>
+                <p><strong>Species:</strong> {{ animal.species|title }}</p>
+                <p><strong>Breed:</strong> {{ animal.breed or "Not specified" }}</p>
+                <p><strong>Sex:</strong> {{ animal.sex|title if animal.sex else "Unknown" }}</p>
+
+                <a href="{{ url_for('animals.animal_detail', animal_id=animal.id) }}"
+                   class="btn btn-green mt-auto">
+                    View Profile
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card p-5 text-center shadow-sm">
+        <h4>No Animals Registered</h4>
+        <p class="text-muted">Register your first cattle or buffalo to get started.</p>
+        <a href="{{ url_for('animals.add_animal') }}" class="btn btn-green mx-auto">
+            Register Your First Animal
+        </a>
+    </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+
+{% if is_admin %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("animalSearch");
+    const speciesFilter = document.getElementById("speciesFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const rows = document.querySelectorAll(".animal-row");
+    const noResults = document.getElementById("noAnimalResults");
+
+    function filterAnimals() {
+        const search = searchInput.value.toLowerCase().trim();
+        const species = speciesFilter.value;
+        const status = statusFilter.value;
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const visible =
+                row.dataset.search.includes(search) &&
+                (!species || row.dataset.species === species) &&
+                (!status || row.dataset.status === status);
+
+            row.style.display = visible ? "" : "none";
+            if (visible) visibleCount++;
+        });
+
+        if (noResults) {
+            noResults.classList.toggle("d-none", visibleCount !== 0);
+        }
+    }
+
+    searchInput.addEventListener("input", filterAnimals);
+    speciesFilter.addEventListener("change", filterAnimals);
+    statusFilter.addEventListener("change", filterAnimals);
+});
+</script>
+{% endif %}
+
+{% endblock %}

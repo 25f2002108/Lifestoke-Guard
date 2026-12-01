@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Assign Field Visit | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <a href="{{ url_for('field_reps.list_representatives') }}"
+       class="text-decoration-none">
+        ← Back to Representatives
+    </a>
+
+    <h2 class="mt-3">Assign Field Visit</h2>
+    <p class="text-muted">
+        Assign an animal inspection to a field representative.
+    </p>
+
+    <div class="card shadow-sm border-0 mt-4" style="max-width: 700px;">
+        <div class="card-body p-4">
+
+            <form method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label class="form-label">Field Representative</label>
+
+                    <select name="representative_id"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select representative</option>
+
+                        {% for rep in representatives %}
+                        <option value="{{ rep.id }}">
+                            {{ rep.name }} — {{ rep.email }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Animal</label>
+
+                    <select name="animal_id"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select animal</option>
+
+                        {% for animal in animals %}
+                        <option value="{{ animal.id }}">
+                            {{ animal.tag_code }} — {{ animal.name or animal.species }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Visit Purpose</label>
+
+                    <input type="text"
+                           name="purpose"
+                           class="form-control"
+                           placeholder="Example: Routine health inspection"
+                           required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Scheduled Visit Date</label>
+
+                    <input type="datetime-local"
+                           name="visit_date"
+                           class="form-control">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Assign Visit
+                </button>
+
+            </form>
+
+            {% if not representatives %}
+            <p class="text-danger mt-3 mb-0">
+                No active field representatives available. Add one first.
+            </p>
+            {% endif %}
+
+            {% if not animals %}
+            <p class="text-danger mt-2 mb-0">
+                No active animals available.
+            </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

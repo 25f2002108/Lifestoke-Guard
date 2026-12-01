@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Add Representative | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('field_reps.list_representatives') }}"
+           class="text-decoration-none">
+            ← Back to Representatives
+        </a>
+
+        <h2 class="mt-3">Add Field Representative</h2>
+        <p class="text-muted">
+            Create a login account for your field representative.
+        </p>
+    </div>
+
+    <div class="card shadow-sm border-0" style="max-width: 650px;">
+        <div class="card-body p-4">
+
+            <form method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text"
+                           name="name"
+                           class="form-control"
+                           placeholder="Enter full name"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           placeholder="representative@example.com"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel"
+                           name="phone"
+                           class="form-control"
+                           placeholder="Enter phone number">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Temporary Password</label>
+                    <input type="password"
+                           name="password"
+                           class="form-control"
+                           minlength="8"
+                           placeholder="Minimum 8 characters"
+                           required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Create Representative Account
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

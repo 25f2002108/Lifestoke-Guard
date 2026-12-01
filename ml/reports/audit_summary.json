@@ -1,0 +1,13 @@
+{
+    "dataset_name": "global_cattle_disease_detection_dataset.csv",
+    "total_records": 250000,
+    "total_columns": 40,
+    "missing_values_total": 0,
+    "duplicate_rows": 0,
+    "target_column": "Disease_Status",
+    "number_of_classes": 45,
+    "missing_required_columns": [],
+    "additional_columns": [],
+    "dataset_tag": "synthetic",
+    "clinical_validation": false
+}

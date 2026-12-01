@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Field Dashboard | LivestockGuard AI{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h2>Welcome, {{ current_user.name }}!</h2>
+
+    <p class="text-muted">
+        Field Representative Dashboard
+    </p>
+
+    <div class="row g-3 my-3">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Visits</h6>
+                    <h2>{{ total_visits }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending / In Progress</h6>
+                    <h2>{{ pending_visits }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Completed Visits</h6>
+                    <h2>{{ completed_visits }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0 mt-4">
+
+        <div class="card-body">
+
+            <h5 class="mb-3">My Assigned Visits</h5>
+
+            {% if visits %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Animal Tag</th>
+                            <th>Owner</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for visit in visits %}
+
+                        <tr>
+
+                            <td>
+                                {{ visit.visit_date.strftime('%d %b %Y') if visit.visit_date else "-" }}
+                            </td>
+
+                            <td>
+                                {{ visit.animal.tag_code if visit.animal else "-" }}
+                            </td>
+
+                            <td>
+                                {{ visit.owner.name if visit.owner else "-" }}
+                            </td>
+
+                            <td>{{ visit.purpose or "-" }}</td>
+
+                            <td>
+
+                                {% if visit.status == "completed" %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% elif visit.status == "in_progress" %}
+                                    <span class="badge bg-warning text-dark">In Progress</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Pending</span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a href="{{ url_for('field_portal.visit_detail', visit_id=visit.id) }}"
+                                   class="btn btn-sm btn-outline-primary">
+
+                                    {% if visit.status == "completed" %}
+                                        View Report
+                                    {% else %}
+                                        Open Visit
+                                    {% endif %}
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-5">
+                <h5>No visits assigned yet</h5>
+                <p class="text-muted">
+                    Your assigned visits will appear here.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
